@@ -1,7 +1,28 @@
+# JsonQuizzz Robots.txt
+# https://jsonquizzz.lovable.app
+
+# Allow all major search engines full access
 User-agent: Googlebot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Googlebot-Image
 Allow: /
 
 User-agent: Bingbot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Slurp
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+User-agent: YandexBot
 Allow: /
 
 User-agent: Twitterbot
@@ -10,7 +31,24 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
-User-agent: *
+User-agent: LinkedInBot
 Allow: /
 
+User-agent: Pinterest
+Allow: /
+
+# Default rule for all other bots
+User-agent: *
+Allow: /
+Crawl-delay: 2
+
+# Disallow common non-essential paths
+Disallow: /api/
+Disallow: /*.json$
+Disallow: /private/
+
+# Sitemap location
 Sitemap: https://jsonquizzz.lovable.app/sitemap.xml
+
+# Host directive
+Host: https://jsonquizzz.lovable.app
