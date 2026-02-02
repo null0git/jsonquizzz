@@ -24,7 +24,8 @@ import {
   Sparkles,
   HelpCircle
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { SEO } from '@/components/SEO';
 
 interface PromptTemplate {
   id: string;
@@ -373,7 +374,6 @@ IMPORTANT: Each section's questions must strictly follow its type's format as sp
 ];
 
 export function PromptTemplates() {
-  const navigate = useNavigate();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [customizations, setCustomizations] = useState<Record<string, { topic: string; difficulty: string; count: string }>>({});
 
@@ -412,26 +412,35 @@ export function PromptTemplates() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="border-b bg-card">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="mb-2">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Quiz
-          </Button>
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <Sparkles className="h-6 w-6 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold">Prompt Templates</h1>
-              <p className="text-sm text-muted-foreground">
-                Use these prompts with AI tools to generate quiz JSON
-              </p>
+    <>
+      <SEO 
+        title="AI Prompt Templates for Quiz Generation"
+        description="Ready-to-use AI prompts for generating quizzes with ChatGPT, Gemini, and other AI tools. Create multiple choice, true/false, matching, numeric, and short answer questions instantly."
+        keywords="AI quiz prompts, ChatGPT quiz generator, Gemini quiz prompts, AI quiz creation, quiz prompt templates, educational AI prompts"
+        canonicalUrl="/prompt-templates"
+      />
+      <div className="min-h-screen bg-background">
+        <div className="border-b bg-card">
+          <div className="max-w-4xl mx-auto px-4 py-4">
+            <Button variant="ghost" size="sm" asChild className="mb-2">
+              <Link to="/">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Quiz
+              </Link>
+            </Button>
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <Sparkles className="h-6 w-6 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold">Prompt Templates</h1>
+                <p className="text-sm text-muted-foreground">
+                  Use these prompts with AI tools to generate quiz JSON
+                </p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
       <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
         <Card className="bg-accent/50">
@@ -595,5 +604,6 @@ export function PromptTemplates() {
         </Accordion>
       </div>
     </div>
+    </>
   );
 }

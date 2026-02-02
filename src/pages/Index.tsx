@@ -3,28 +3,42 @@ import { JsonInput } from '@/components/quiz/JsonInput';
 import { QuizPlayer } from '@/components/quiz/QuizPlayer';
 import { Button } from '@/components/ui/button';
 import { Sparkles } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import type { Quiz } from '@/types/quiz';
+import { Link } from 'react-router-dom';
+import { SEO } from '@/components/SEO';
+import { QuizSEO } from '@/components/QuizSEO';
 
 function QuizContent() {
   const { quiz, loadQuiz } = useQuiz();
-  const navigate = useNavigate();
 
   if (!quiz) {
     return (
-      <div className="relative">
-        <div className="absolute top-4 right-4 z-10">
-          <Button variant="outline" onClick={() => navigate('/prompt-templates')}>
-            <Sparkles className="h-4 w-4 mr-2" />
-            Prompt Templates
-          </Button>
+      <>
+        <SEO 
+          canonicalUrl="/"
+          title="Create Interactive Quizzes from JSON"
+          description="Transform JSON into interactive quizzes instantly. Support for multiple choice, true/false, matching, numeric & short answer questions. Free, no signup required. Perfect for students and educators."
+        />
+        <div className="relative">
+          <div className="absolute top-4 right-4 z-10">
+            <Button variant="outline" asChild>
+              <Link to="/prompt-templates">
+                <Sparkles className="h-4 w-4 mr-2" />
+                Prompt Templates
+              </Link>
+            </Button>
+          </div>
+          <JsonInput onQuizLoad={loadQuiz} />
         </div>
-        <JsonInput onQuizLoad={loadQuiz} />
-      </div>
+      </>
     );
   }
 
-  return <QuizPlayer />;
+  return (
+    <>
+      <QuizSEO quiz={quiz} />
+      <QuizPlayer />
+    </>
+  );
 }
 
 const Index = () => {
