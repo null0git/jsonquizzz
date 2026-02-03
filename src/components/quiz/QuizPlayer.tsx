@@ -2,8 +2,9 @@ import { Button } from '@/components/ui/button';
 import { QuestionRenderer } from '@/components/questions/QuestionRenderer';
 import { SectionProgress } from './SectionProgress';
 import { QuizResults } from './QuizResults';
+import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { useQuiz } from '@/context/QuizContext';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 import type { QuestionResult } from '@/types/quiz';
 
 export function QuizPlayer() {
@@ -37,12 +38,48 @@ export function QuizPlayer() {
     submitAnswer(currentQuestion.id, result);
   };
 
+  // Calculate overall progress
+  const totalQuestions = quiz.sections.reduce((sum, s) => sum + s.questions.length, 0);
+  const answeredQuestions = questionResults.size;
+  const progressPercent = (answeredQuestions / totalQuestions) * 100;
+
   return (
-    <div className="min-h-screen bg-background">
-      <div className="border-b bg-card">
+    <div className="min-h-screen bg-background transition-colors duration-300">
+      {/* Header */}
+      <div className="border-b bg-card sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-4">
-          <h1 className="text-xl font-bold">{quiz.title}</h1>
-          <p className="text-sm text-muted-foreground">{currentSection.title}</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-xl font-bold">{quiz.title}</h1>
+              <p className="text-sm text-muted-foreground">{currentSection.title}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={resetQuiz}
+                className="rounded-full"
+                title="Restart Quiz"
+              >
+                <RotateCcw className="h-5 w-5" />
+              </Button>
+              <DarkModeToggle />
+            </div>
+          </div>
+          
+          {/* Progress bar */}
+          <div className="mt-3">
+            <div className="flex items-center justify-between text-sm text-muted-foreground mb-1">
+              <span>Progress</span>
+              <span>{answeredQuestions} / {totalQuestions} questions</span>
+            </div>
+            <div className="h-2 bg-muted rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-primary transition-all duration-300 rounded-full"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+          </div>
         </div>
       </div>
 

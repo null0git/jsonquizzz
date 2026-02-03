@@ -1,6 +1,8 @@
+import { ThemeProvider } from '@/context/ThemeContext';
 import { QuizProvider, useQuiz } from '@/context/QuizContext';
 import { JsonInput } from '@/components/quiz/JsonInput';
 import { QuizPlayer } from '@/components/quiz/QuizPlayer';
+import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { Button } from '@/components/ui/button';
 import { Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -18,8 +20,9 @@ function QuizContent() {
           title="Create Interactive Quizzes from JSON"
           description="Transform JSON into interactive quizzes instantly. Support for multiple choice, true/false, matching, numeric & short answer questions. Free, no signup required. Perfect for students and educators."
         />
-        <div className="relative">
-          <div className="absolute top-4 right-4 z-10">
+        <div className="relative min-h-screen bg-background transition-colors duration-300">
+          <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+            <DarkModeToggle />
             <Button variant="outline" asChild>
               <Link to="/prompt-templates">
                 <Sparkles className="h-4 w-4 mr-2" />
@@ -43,9 +46,11 @@ function QuizContent() {
 
 const Index = () => {
   return (
-    <QuizProvider>
-      <QuizContent />
-    </QuizProvider>
+    <ThemeProvider>
+      <QuizProvider>
+        <QuizContent />
+      </QuizProvider>
+    </ThemeProvider>
   );
 };
 

@@ -1,10 +1,44 @@
-// Quiz Types
+// Quiz Types - Extended for all question types
+
 export type QuestionType = 
   | 'multiple_choice_single' 
+  | 'multiple_choice_multiple'
   | 'true_false' 
   | 'numeric' 
   | 'short_answer'
-  | 'matching';
+  | 'matching'
+  | 'fill_in_blank'
+  | 'word_bank'
+  | 'ordering'
+  | 'error_identification'
+  | 'reading_comprehension'
+  | 'highlight_word'
+  | 'audio'
+  | 'picture'
+  | 'crossword'
+  | 'multi_part'
+  | 'video';
+
+export type QuizMode = 'practice' | 'test';
+
+// Theme customization
+export interface QuizTheme {
+  darkMode?: boolean;
+  primaryColor?: string;
+  font?: string;
+}
+
+// Quiz settings/customization
+export interface QuizSettings {
+  showHints?: boolean;
+  showExplanations?: boolean;
+  instantFeedback?: boolean;
+  partialCredit?: boolean;
+  shuffleQuestions?: boolean;
+  shuffleOptions?: boolean;
+  adaptiveDifficulty?: boolean;
+  confidenceTracking?: boolean;
+}
 
 export interface BaseQuestion {
   id: string;
@@ -12,12 +46,22 @@ export interface BaseQuestion {
   hint?: string;
   explanation: string;
   points: number;
+  imageUrl?: string;
+  audioUrl?: string;
+  videoUrl?: string;
 }
 
 export interface MultipleChoiceQuestion extends BaseQuestion {
   type: 'multiple_choice_single';
   options: string[];
   correctAnswer: string;
+  optionFeedback?: Record<string, string>;
+}
+
+export interface MultipleSelectQuestion extends BaseQuestion {
+  type: 'multiple_choice_multiple';
+  options: string[];
+  correctAnswers: string[];
   optionFeedback?: Record<string, string>;
 }
 
@@ -43,12 +87,117 @@ export interface MatchingQuestion extends BaseQuestion {
   pairs: Record<string, string>;
 }
 
+export interface BlankOption {
+  options?: string[];
+  correctAnswer: string;
+}
+
+export interface FillInBlankQuestion extends BaseQuestion {
+  type: 'fill_in_blank';
+  blanks: BlankOption[];
+}
+
+export interface WordBankQuestion extends BaseQuestion {
+  type: 'word_bank';
+  blanks: BlankOption[];
+  wordBank: string[];
+}
+
+export interface OrderingQuestion extends BaseQuestion {
+  type: 'ordering';
+  items: string[];
+  correctOrder: string[];
+}
+
+export interface ErrorIdentificationQuestion extends BaseQuestion {
+  type: 'error_identification';
+  sentence: string;
+  errorWord: string;
+  correction: string;
+  options?: string[];
+}
+
+export interface ReadingComprehensionQuestion extends BaseQuestion {
+  type: 'reading_comprehension';
+  passage: string;
+  subQuestions: SubQuestion[];
+}
+
+export interface SubQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctAnswer: string;
+  explanation?: string;
+  points: number;
+}
+
+export interface HighlightWordQuestion extends BaseQuestion {
+  type: 'highlight_word';
+  sentence: string;
+  words: string[];
+  correctWords: string[];
+}
+
+export interface AudioQuestion extends BaseQuestion {
+  type: 'audio';
+  audioUrl: string;
+  options: string[];
+  correctAnswer: string;
+}
+
+export interface PictureQuestion extends BaseQuestion {
+  type: 'picture';
+  imageUrl: string;
+  options: string[];
+  correctAnswer: string;
+}
+
+export interface CrosswordClue {
+  id: string;
+  clue: string;
+  answer: string;
+  direction: 'across' | 'down';
+  startRow: number;
+  startCol: number;
+}
+
+export interface CrosswordQuestion extends BaseQuestion {
+  type: 'crossword';
+  gridSize: number;
+  clues: CrosswordClue[];
+}
+
+export interface MultiPartQuestion extends BaseQuestion {
+  type: 'multi_part';
+  subQuestions: SubQuestion[];
+}
+
+export interface VideoQuestion extends BaseQuestion {
+  type: 'video';
+  videoUrl: string;
+  options: string[];
+  correctAnswer: string;
+}
+
 export type Question = 
   | MultipleChoiceQuestion 
+  | MultipleSelectQuestion
   | TrueFalseQuestion 
   | NumericQuestion 
   | ShortAnswerQuestion
-  | MatchingQuestion;
+  | MatchingQuestion
+  | FillInBlankQuestion
+  | WordBankQuestion
+  | OrderingQuestion
+  | ErrorIdentificationQuestion
+  | ReadingComprehensionQuestion
+  | HighlightWordQuestion
+  | AudioQuestion
+  | PictureQuestion
+  | CrosswordQuestion
+  | MultiPartQuestion
+  | VideoQuestion;
 
 export interface Section {
   type: QuestionType;
@@ -59,7 +208,9 @@ export interface Section {
 export interface Quiz {
   quizId: string;
   title: string;
-  mode: 'practice';
+  mode: QuizMode;
+  theme?: QuizTheme;
+  settings?: QuizSettings;
   sections: Section[];
 }
 
@@ -69,6 +220,7 @@ export interface QuestionResult {
   pointsEarned: number;
   maxPoints: number;
   userAnswer: unknown;
+  partialScore?: number;
 }
 
 export interface SectionResult {

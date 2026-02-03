@@ -3,7 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { FileJson, Upload, AlertCircle } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { FileJson, Upload, AlertCircle, Copy, Check } from 'lucide-react';
 import { validateQuizJson, parseQuiz } from '@/lib/quiz-validator';
 import type { Quiz } from '@/types/quiz';
 
@@ -14,6 +15,7 @@ interface JsonInputProps {
 export function JsonInput({ onQuizLoad }: JsonInputProps) {
   const [jsonInput, setJsonInput] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
 
   const handleLoadQuiz = () => {
     const validation = validateQuizJson(jsonInput);
@@ -32,10 +34,20 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
     }
   };
 
-  const sampleJson = `{
+  const handleCopy = async (text: string) => {
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const basicSampleJson = `{
   "quizId": "sample-quiz-1",
   "title": "Sample Quiz",
   "mode": "practice",
+  "theme": {
+    "darkMode": false,
+    "primaryColor": "#6366f1"
+  },
   "sections": [
     {
       "type": "multiple_choice_single",
@@ -51,7 +63,26 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
             "Berlin": "Berlin is the capital of Germany",
             "Madrid": "Madrid is the capital of Spain"
           },
+          "hint": "It's known as the City of Lights",
           "explanation": "Paris is the capital city of France.",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice_multiple",
+      "title": "Multi-Select Questions",
+      "questions": [
+        {
+          "id": "ms1",
+          "question": "Select all verbs:",
+          "options": ["run", "quickly", "jump", "beautiful"],
+          "correctAnswers": ["run", "jump"],
+          "optionFeedback": {
+            "quickly": "This is an adverb",
+            "beautiful": "This is an adjective"
+          },
+          "explanation": "Only 'run' and 'jump' are verbs",
           "points": 10
         }
       ]
@@ -76,8 +107,137 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
   ]
 }`;
 
+  const advancedSampleJson = `{
+  "quizId": "advanced-quiz-1",
+  "title": "Advanced Question Types Demo",
+  "mode": "practice",
+  "theme": {
+    "darkMode": true,
+    "primaryColor": "#10b981"
+  },
+  "settings": {
+    "showHints": true,
+    "instantFeedback": true,
+    "partialCredit": true
+  },
+  "sections": [
+    {
+      "type": "fill_in_blank",
+      "title": "Fill in the Blanks",
+      "questions": [
+        {
+          "id": "fib1",
+          "question": "She ___ to school and ___ her homework.",
+          "blanks": [
+            { "options": ["go", "goes", "going"], "correctAnswer": "goes" },
+            { "options": ["finish", "finishes", "finished"], "correctAnswer": "finishes" }
+          ],
+          "hint": "Present simple tense, third person singular",
+          "explanation": "Both verbs must agree with third person singular",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "type": "ordering",
+      "title": "Ordering Questions",
+      "questions": [
+        {
+          "id": "order1",
+          "question": "Arrange the words to form a correct sentence:",
+          "items": ["school", "She", "goes", "to", "every day"],
+          "correctOrder": ["She", "goes", "to", "school", "every day"],
+          "hint": "Start with the subject",
+          "explanation": "Correct English sentence structure: Subject + Verb + Object",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "type": "word_bank",
+      "title": "Word Bank",
+      "questions": [
+        {
+          "id": "wb1",
+          "question": "The ___ jumped over the lazy ___.",
+          "blanks": [
+            { "correctAnswer": "fox" },
+            { "correctAnswer": "dog" }
+          ],
+          "wordBank": ["fox", "dog", "cat", "mouse"],
+          "hint": "Think of a famous pangram",
+          "explanation": "The quick brown fox jumped over the lazy dog.",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "type": "reading_comprehension",
+      "title": "Reading Comprehension",
+      "questions": [
+        {
+          "id": "rc1",
+          "question": "Read the passage and answer the questions",
+          "passage": "Marie Curie was a physicist and chemist who conducted pioneering research on radioactivity. She was the first woman to win a Nobel Prize and remains the only person to win Nobel Prizes in two different sciences (Physics and Chemistry).",
+          "subQuestions": [
+            {
+              "id": "rc1-q1",
+              "question": "What field did Marie Curie research?",
+              "options": ["Biology", "Radioactivity", "Astronomy", "Mathematics"],
+              "correctAnswer": "Radioactivity",
+              "explanation": "The passage states she researched radioactivity",
+              "points": 5
+            },
+            {
+              "id": "rc1-q2",
+              "question": "How many Nobel Prizes did she win?",
+              "options": ["One", "Two", "Three", "Four"],
+              "correctAnswer": "Two",
+              "explanation": "She won prizes in Physics and Chemistry",
+              "points": 5
+            }
+          ],
+          "explanation": "Marie Curie was a groundbreaking scientist",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "type": "highlight_word",
+      "title": "Highlight Words",
+      "questions": [
+        {
+          "id": "hw1",
+          "question": "Select all the nouns in this sentence:",
+          "sentence": "The quick brown fox jumps over the lazy dog",
+          "words": ["The", "quick", "brown", "fox", "jumps", "over", "the", "lazy", "dog"],
+          "correctWords": ["fox", "dog"],
+          "explanation": "Fox and dog are the nouns in this sentence",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "type": "error_identification",
+      "title": "Error Identification",
+      "questions": [
+        {
+          "id": "ei1",
+          "question": "Find and correct the error in this sentence:",
+          "sentence": "She go to school every day.",
+          "errorWord": "go",
+          "correction": "goes",
+          "hint": "Check subject-verb agreement",
+          "explanation": "Third person singular requires 'goes'",
+          "points": 10
+        }
+      ]
+    }
+  ]
+}`;
+
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8">
+    <div className="min-h-screen bg-background p-4 md:p-8 transition-colors duration-300">
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center p-3 bg-primary/10 rounded-full mb-4">
@@ -130,23 +290,95 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Sample JSON Structure</CardTitle>
+            <CardTitle className="text-sm">Sample JSON Templates</CardTitle>
             <CardDescription>
-              Copy this example to understand the format
+              Copy examples to understand the format
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-xs">
-              {sampleJson}
-            </pre>
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-4"
-              onClick={() => setJsonInput(sampleJson)}
-            >
-              Use Sample Quiz
-            </Button>
+            <Tabs defaultValue="basic" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="basic">Basic Types</TabsTrigger>
+                <TabsTrigger value="advanced">Advanced Types</TabsTrigger>
+              </TabsList>
+              <TabsContent value="basic" className="space-y-4">
+                <div className="relative">
+                  <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-xs max-h-[400px]">
+                    {basicSampleJson}
+                  </pre>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="absolute top-2 right-2"
+                    onClick={() => handleCopy(basicSampleJson)}
+                  >
+                    {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  </Button>
+                </div>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setJsonInput(basicSampleJson)}
+                >
+                  Use Basic Sample
+                </Button>
+              </TabsContent>
+              <TabsContent value="advanced" className="space-y-4">
+                <div className="relative">
+                  <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-xs max-h-[400px]">
+                    {advancedSampleJson}
+                  </pre>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="absolute top-2 right-2"
+                    onClick={() => handleCopy(advancedSampleJson)}
+                  >
+                    {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  </Button>
+                </div>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setJsonInput(advancedSampleJson)}
+                >
+                  Use Advanced Sample
+                </Button>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+
+        {/* Supported Question Types */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Supported Question Types</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
+              {[
+                'multiple_choice_single',
+                'multiple_choice_multiple',
+                'true_false',
+                'numeric',
+                'short_answer',
+                'matching',
+                'fill_in_blank',
+                'word_bank',
+                'ordering',
+                'error_identification',
+                'reading_comprehension',
+                'highlight_word',
+                'audio',
+                'picture',
+                'video',
+                'multi_part',
+              ].map((type) => (
+                <code key={type} className="bg-muted px-2 py-1 rounded text-xs">
+                  {type}
+                </code>
+              ))}
+            </div>
           </CardContent>
         </Card>
       </div>

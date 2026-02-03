@@ -1,4 +1,4 @@
-import type { Quiz, Section, Question, QuestionType } from '@/types/quiz';
+import type { Quiz, Section, QuestionType } from '@/types/quiz';
 
 interface ValidationResult {
   isValid: boolean;
@@ -7,10 +7,22 @@ interface ValidationResult {
 
 const VALID_QUESTION_TYPES: QuestionType[] = [
   'multiple_choice_single',
+  'multiple_choice_multiple',
   'true_false',
   'numeric',
   'short_answer',
-  'matching'
+  'matching',
+  'fill_in_blank',
+  'word_bank',
+  'ordering',
+  'error_identification',
+  'reading_comprehension',
+  'highlight_word',
+  'audio',
+  'picture',
+  'crossword',
+  'multi_part',
+  'video'
 ];
 
 function validateBaseQuestion(question: unknown, index: number): string[] {
@@ -45,6 +57,20 @@ function validateMultipleChoiceQuestion(question: unknown, index: number): strin
   }
   if (Array.isArray(q.options) && !q.options.includes(q.correctAnswer)) {
     errors.push(`Question ${index + 1}: 'correctAnswer' must exist in 'options'`);
+  }
+  
+  return errors;
+}
+
+function validateMultipleSelectQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  if (!Array.isArray(q.options) || q.options.length === 0) {
+    errors.push(`Question ${index + 1}: Missing or invalid 'options' array`);
+  }
+  if (!Array.isArray(q.correctAnswers) || q.correctAnswers.length === 0) {
+    errors.push(`Question ${index + 1}: Missing or invalid 'correctAnswers' array`);
   }
   
   return errors;
@@ -101,12 +127,119 @@ function validateMatchingQuestion(question: unknown, index: number): string[] {
     if (keys.length < 2) {
       errors.push(`Question ${index + 1}: 'pairs' must have at least 2 items`);
     }
-    for (const key of keys) {
-      if (typeof pairs[key] !== 'string') {
-        errors.push(`Question ${index + 1}: All values in 'pairs' must be strings`);
-        break;
-      }
-    }
+  }
+  
+  return errors;
+}
+
+function validateFillInBlankQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  if (!Array.isArray(q.blanks) || q.blanks.length === 0) {
+    errors.push(`Question ${index + 1}: 'blanks' must be a non-empty array`);
+  }
+  
+  return errors;
+}
+
+function validateWordBankQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  if (!Array.isArray(q.blanks) || q.blanks.length === 0) {
+    errors.push(`Question ${index + 1}: 'blanks' must be a non-empty array`);
+  }
+  if (!Array.isArray(q.wordBank) || q.wordBank.length === 0) {
+    errors.push(`Question ${index + 1}: 'wordBank' must be a non-empty array`);
+  }
+  
+  return errors;
+}
+
+function validateOrderingQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  if (!Array.isArray(q.items) || q.items.length === 0) {
+    errors.push(`Question ${index + 1}: 'items' must be a non-empty array`);
+  }
+  if (!Array.isArray(q.correctOrder) || q.correctOrder.length === 0) {
+    errors.push(`Question ${index + 1}: 'correctOrder' must be a non-empty array`);
+  }
+  
+  return errors;
+}
+
+function validateErrorIdentificationQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  if (!q.sentence || typeof q.sentence !== 'string') {
+    errors.push(`Question ${index + 1}: 'sentence' must be a string`);
+  }
+  if (!q.errorWord || typeof q.errorWord !== 'string') {
+    errors.push(`Question ${index + 1}: 'errorWord' must be a string`);
+  }
+  if (!q.correction || typeof q.correction !== 'string') {
+    errors.push(`Question ${index + 1}: 'correction' must be a string`);
+  }
+  
+  return errors;
+}
+
+function validateReadingComprehensionQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  if (!q.passage || typeof q.passage !== 'string') {
+    errors.push(`Question ${index + 1}: 'passage' must be a string`);
+  }
+  if (!Array.isArray(q.subQuestions) || q.subQuestions.length === 0) {
+    errors.push(`Question ${index + 1}: 'subQuestions' must be a non-empty array`);
+  }
+  
+  return errors;
+}
+
+function validateHighlightWordQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  if (!Array.isArray(q.words) || q.words.length === 0) {
+    errors.push(`Question ${index + 1}: 'words' must be a non-empty array`);
+  }
+  if (!Array.isArray(q.correctWords) || q.correctWords.length === 0) {
+    errors.push(`Question ${index + 1}: 'correctWords' must be a non-empty array`);
+  }
+  
+  return errors;
+}
+
+function validateMediaQuestion(question: unknown, index: number, type: 'audio' | 'picture' | 'video'): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  const urlField = type === 'audio' ? 'audioUrl' : type === 'picture' ? 'imageUrl' : 'videoUrl';
+  if (!q[urlField] || typeof q[urlField] !== 'string') {
+    errors.push(`Question ${index + 1}: '${urlField}' must be a string`);
+  }
+  if (!Array.isArray(q.options) || q.options.length === 0) {
+    errors.push(`Question ${index + 1}: 'options' must be a non-empty array`);
+  }
+  if (!q.correctAnswer || typeof q.correctAnswer !== 'string') {
+    errors.push(`Question ${index + 1}: 'correctAnswer' must be a string`);
+  }
+  
+  return errors;
+}
+
+function validateMultiPartQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  if (!Array.isArray(q.subQuestions) || q.subQuestions.length === 0) {
+    errors.push(`Question ${index + 1}: 'subQuestions' must be a non-empty array`);
   }
   
   return errors;
@@ -119,6 +252,9 @@ function validateQuestion(question: unknown, sectionType: QuestionType, index: n
     case 'multiple_choice_single':
       errors.push(...validateMultipleChoiceQuestion(question, index));
       break;
+    case 'multiple_choice_multiple':
+      errors.push(...validateMultipleSelectQuestion(question, index));
+      break;
     case 'true_false':
       errors.push(...validateTrueFalseQuestion(question, index));
       break;
@@ -130,6 +266,36 @@ function validateQuestion(question: unknown, sectionType: QuestionType, index: n
       break;
     case 'matching':
       errors.push(...validateMatchingQuestion(question, index));
+      break;
+    case 'fill_in_blank':
+      errors.push(...validateFillInBlankQuestion(question, index));
+      break;
+    case 'word_bank':
+      errors.push(...validateWordBankQuestion(question, index));
+      break;
+    case 'ordering':
+      errors.push(...validateOrderingQuestion(question, index));
+      break;
+    case 'error_identification':
+      errors.push(...validateErrorIdentificationQuestion(question, index));
+      break;
+    case 'reading_comprehension':
+      errors.push(...validateReadingComprehensionQuestion(question, index));
+      break;
+    case 'highlight_word':
+      errors.push(...validateHighlightWordQuestion(question, index));
+      break;
+    case 'audio':
+      errors.push(...validateMediaQuestion(question, index, 'audio'));
+      break;
+    case 'picture':
+      errors.push(...validateMediaQuestion(question, index, 'picture'));
+      break;
+    case 'video':
+      errors.push(...validateMediaQuestion(question, index, 'video'));
+      break;
+    case 'multi_part':
+      errors.push(...validateMultiPartQuestion(question, index));
       break;
   }
   
@@ -182,8 +348,9 @@ export function validateQuizJson(jsonString: string): ValidationResult {
     errors.push("Missing or invalid 'title' field");
   }
   
-  if (quiz.mode !== 'practice') {
-    errors.push("'mode' must be 'practice'");
+  // Allow both 'practice' and 'test' modes
+  if (quiz.mode !== 'practice' && quiz.mode !== 'test') {
+    errors.push("'mode' must be 'practice' or 'test'");
   }
   
   if (!Array.isArray(quiz.sections) || quiz.sections.length === 0) {
@@ -204,10 +371,10 @@ export function parseQuiz(jsonString: string): Quiz {
   // Add type to each question based on section type
   const quiz: Quiz = {
     ...parsed,
-    sections: parsed.sections.map((section: Section) => ({
+    sections: parsed.sections.map((section: { type: QuestionType; title: string; questions: unknown[] }) => ({
       ...section,
-      questions: section.questions.map((q: Question) => ({
-        ...q,
+      questions: section.questions.map((q) => ({
+        ...(q as object),
         type: section.type
       }))
     }))

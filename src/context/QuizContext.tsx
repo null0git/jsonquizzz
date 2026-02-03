@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import type { Quiz, QuestionResult, SectionResult, QuizResult } from '@/types/quiz';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import type { Quiz, QuestionResult, SectionResult, QuizResult, QuizSettings } from '@/types/quiz';
+import { useTheme } from './ThemeContext';
 
 interface QuizState {
   quiz: Quiz | null;
@@ -7,6 +8,7 @@ interface QuizState {
   currentQuestionIndex: number;
   questionResults: Map<string, QuestionResult>;
   isQuizComplete: boolean;
+  settings: QuizSettings;
 }
 
 interface QuizContextType extends QuizState {
@@ -15,28 +17,52 @@ interface QuizContextType extends QuizState {
   nextQuestion: () => void;
   getQuizResults: () => QuizResult | null;
   resetQuiz: () => void;
+  updateSettings: (settings: Partial<QuizSettings>) => void;
 }
+
+const defaultSettings: QuizSettings = {
+  showHints: true,
+  showExplanations: true,
+  instantFeedback: true,
+  partialCredit: true,
+  shuffleQuestions: false,
+  shuffleOptions: false,
+  adaptiveDifficulty: false,
+  confidenceTracking: false,
+};
 
 const QuizContext = createContext<QuizContextType | null>(null);
 
 export function QuizProvider({ children }: { children: React.ReactNode }) {
+  const { setTheme } = useTheme();
+  
   const [state, setState] = useState<QuizState>({
     quiz: null,
     currentSectionIndex: 0,
     currentQuestionIndex: 0,
     questionResults: new Map(),
     isQuizComplete: false,
+    settings: defaultSettings,
   });
 
   const loadQuiz = useCallback((quiz: Quiz) => {
+    // Apply quiz theme if provided
+    if (quiz.theme) {
+      setTheme(quiz.theme);
+    }
+
+    // Merge quiz settings with defaults
+    const mergedSettings = { ...defaultSettings, ...quiz.settings };
+
     setState({
       quiz,
       currentSectionIndex: 0,
       currentQuestionIndex: 0,
       questionResults: new Map(),
       isQuizComplete: false,
+      settings: mergedSettings,
     });
-  }, []);
+  }, [setTheme]);
 
   const submitAnswer = useCallback((questionId: string, result: QuestionResult) => {
     setState(prev => {
@@ -119,7 +145,15 @@ export function QuizProvider({ children }: { children: React.ReactNode }) {
       currentQuestionIndex: 0,
       questionResults: new Map(),
       isQuizComplete: false,
+      settings: defaultSettings,
     });
+  }, []);
+
+  const updateSettings = useCallback((newSettings: Partial<QuizSettings>) => {
+    setState(prev => ({
+      ...prev,
+      settings: { ...prev.settings, ...newSettings },
+    }));
   }, []);
 
   return (
@@ -131,6 +165,7 @@ export function QuizProvider({ children }: { children: React.ReactNode }) {
         nextQuestion,
         getQuizResults,
         resetQuiz,
+        updateSettings,
       }}
     >
       {children}
