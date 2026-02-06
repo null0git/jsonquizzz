@@ -359,6 +359,7 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
               {[
                 'multiple_choice_single',
                 'multiple_choice_multiple',
+                'multiple_choice_image',
                 'true_false',
                 'numeric',
                 'short_answer',
@@ -373,6 +374,7 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
                 'picture',
                 'video',
                 'multi_part',
+                'crossword',
               ].map((type) => (
                 <code key={type} className="bg-muted px-2 py-1 rounded text-xs">
                   {type}

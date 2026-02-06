@@ -3,6 +3,7 @@
 export type QuestionType = 
   | 'multiple_choice_single' 
   | 'multiple_choice_multiple'
+  | 'multiple_choice_image'
   | 'true_false' 
   | 'numeric' 
   | 'short_answer'
@@ -168,6 +169,19 @@ export interface CrosswordQuestion extends BaseQuestion {
   clues: CrosswordClue[];
 }
 
+export interface ImageOption {
+  id: string;
+  imageUrl: string;
+  altText: string;
+}
+
+export interface ImageChoiceQuestion extends BaseQuestion {
+  type: 'multiple_choice_image';
+  options: ImageOption[];
+  correctAnswer: string;
+  optionFeedback?: Record<string, string>;
+}
+
 export interface MultiPartQuestion extends BaseQuestion {
   type: 'multi_part';
   subQuestions: SubQuestion[];
@@ -183,6 +197,7 @@ export interface VideoQuestion extends BaseQuestion {
 export type Question = 
   | MultipleChoiceQuestion 
   | MultipleSelectQuestion
+  | ImageChoiceQuestion
   | TrueFalseQuestion 
   | NumericQuestion 
   | ShortAnswerQuestion
@@ -205,10 +220,18 @@ export interface Section {
   questions: Question[];
 }
 
+export interface QuizTimerSettings {
+  enabled: boolean;
+  duration: number; // in seconds
+  warningAt?: number; // seconds remaining to show warning
+  autoSubmit?: boolean;
+}
+
 export interface Quiz {
   quizId: string;
   title: string;
   mode: QuizMode;
+  timer?: QuizTimerSettings;
   theme?: QuizTheme;
   settings?: QuizSettings;
   sections: Section[];
