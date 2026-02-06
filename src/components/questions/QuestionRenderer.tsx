@@ -12,11 +12,14 @@ import { ReadingComprehensionCard } from './ReadingComprehensionCard';
 import { HighlightWordCard } from './HighlightWordCard';
 import { MediaQuestionCard } from './MediaQuestionCard';
 import { MultiPartCard } from './MultiPartCard';
+import { CrosswordCard } from './CrosswordCard';
+import { ImageChoiceCard } from './ImageChoiceCard';
 import type { 
   Question, 
   QuestionResult,
   MultipleChoiceQuestion,
   MultipleSelectQuestion,
+  ImageChoiceQuestion,
   TrueFalseQuestion,
   NumericQuestion,
   ShortAnswerQuestion,
@@ -31,6 +34,7 @@ import type {
   PictureQuestion,
   VideoQuestion,
   MultiPartQuestion,
+  CrosswordQuestion,
 } from '@/types/quiz';
 
 interface QuestionRendererProps {
@@ -55,6 +59,15 @@ export function QuestionRenderer({ question, onSubmit, isAnswered, result }: Que
       return (
         <MultipleSelectCard
           question={question as MultipleSelectQuestion}
+          onSubmit={onSubmit}
+          isAnswered={isAnswered}
+          result={result}
+        />
+      );
+    case 'multiple_choice_image':
+      return (
+        <ImageChoiceCard
+          question={question as ImageChoiceQuestion}
           onSubmit={onSubmit}
           isAnswered={isAnswered}
           result={result}
@@ -181,6 +194,15 @@ export function QuestionRenderer({ question, onSubmit, isAnswered, result }: Que
       return (
         <MultiPartCard
           question={question as MultiPartQuestion}
+          onSubmit={onSubmit}
+          isAnswered={isAnswered}
+          result={result}
+        />
+      );
+    case 'crossword':
+      return (
+        <CrosswordCard
+          question={question as CrosswordQuestion}
           onSubmit={onSubmit}
           isAnswered={isAnswered}
           result={result}

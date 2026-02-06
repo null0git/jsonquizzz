@@ -8,6 +8,7 @@ interface ValidationResult {
 const VALID_QUESTION_TYPES: QuestionType[] = [
   'multiple_choice_single',
   'multiple_choice_multiple',
+  'multiple_choice_image',
   'true_false',
   'numeric',
   'short_answer',
@@ -245,6 +246,47 @@ function validateMultiPartQuestion(question: unknown, index: number): string[] {
   return errors;
 }
 
+function validateImageChoiceQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  if (!Array.isArray(q.options) || q.options.length === 0) {
+    errors.push(`Question ${index + 1}: Missing or invalid 'options' array`);
+  } else {
+    (q.options as unknown[]).forEach((opt, optIdx) => {
+      const option = opt as Record<string, unknown>;
+      if (!option.id || typeof option.id !== 'string') {
+        errors.push(`Question ${index + 1}, Option ${optIdx + 1}: Missing or invalid 'id'`);
+      }
+      if (!option.imageUrl || typeof option.imageUrl !== 'string') {
+        errors.push(`Question ${index + 1}, Option ${optIdx + 1}: Missing or invalid 'imageUrl'`);
+      }
+      if (!option.altText || typeof option.altText !== 'string') {
+        errors.push(`Question ${index + 1}, Option ${optIdx + 1}: Missing or invalid 'altText'`);
+      }
+    });
+  }
+  if (!q.correctAnswer || typeof q.correctAnswer !== 'string') {
+    errors.push(`Question ${index + 1}: Missing or invalid 'correctAnswer' field`);
+  }
+  
+  return errors;
+}
+
+function validateCrosswordQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+  
+  if (typeof q.gridSize !== 'number' || q.gridSize < 3) {
+    errors.push(`Question ${index + 1}: 'gridSize' must be a number >= 3`);
+  }
+  if (!Array.isArray(q.clues) || q.clues.length === 0) {
+    errors.push(`Question ${index + 1}: 'clues' must be a non-empty array`);
+  }
+  
+  return errors;
+}
+
 function validateQuestion(question: unknown, sectionType: QuestionType, index: number): string[] {
   const errors = validateBaseQuestion(question, index);
   
@@ -254,6 +296,9 @@ function validateQuestion(question: unknown, sectionType: QuestionType, index: n
       break;
     case 'multiple_choice_multiple':
       errors.push(...validateMultipleSelectQuestion(question, index));
+      break;
+    case 'multiple_choice_image':
+      errors.push(...validateImageChoiceQuestion(question, index));
       break;
     case 'true_false':
       errors.push(...validateTrueFalseQuestion(question, index));
@@ -296,6 +341,9 @@ function validateQuestion(question: unknown, sectionType: QuestionType, index: n
       break;
     case 'multi_part':
       errors.push(...validateMultiPartQuestion(question, index));
+      break;
+    case 'crossword':
+      errors.push(...validateCrosswordQuestion(question, index));
       break;
   }
   

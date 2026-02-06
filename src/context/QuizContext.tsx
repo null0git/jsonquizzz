@@ -18,6 +18,7 @@ interface QuizContextType extends QuizState {
   getQuizResults: () => QuizResult | null;
   resetQuiz: () => void;
   updateSettings: (settings: Partial<QuizSettings>) => void;
+  navigateToQuestion: (sectionIndex: number, questionIndex: number) => void;
 }
 
 const defaultSettings: QuizSettings = {
@@ -156,6 +157,23 @@ export function QuizProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const navigateToQuestion = useCallback((sectionIndex: number, questionIndex: number) => {
+    setState(prev => {
+      if (!prev.quiz) return prev;
+      
+      // Validate indices
+      if (sectionIndex < 0 || sectionIndex >= prev.quiz.sections.length) return prev;
+      const section = prev.quiz.sections[sectionIndex];
+      if (questionIndex < 0 || questionIndex >= section.questions.length) return prev;
+      
+      return {
+        ...prev,
+        currentSectionIndex: sectionIndex,
+        currentQuestionIndex: questionIndex,
+      };
+    });
+  }, []);
+
   return (
     <QuizContext.Provider
       value={{
@@ -166,6 +184,7 @@ export function QuizProvider({ children }: { children: React.ReactNode }) {
         getQuizResults,
         resetQuiz,
         updateSettings,
+        navigateToQuestion,
       }}
     >
       {children}
