@@ -1,24 +1,30 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Trophy, CheckCircle2, XCircle, RotateCcw, Home } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Trophy, CheckCircle2, XCircle, RotateCcw, Home, BarChart3, Share2 } from 'lucide-react';
 import type { QuizResult } from '@/types/quiz';
+import type { QuizAnalytics } from '@/hooks/useQuizAnalytics';
+import { AnalyticsDashboard } from './AnalyticsDashboard';
 import { useNavigate } from 'react-router-dom';
 
 interface QuizResultsProps {
   results: QuizResult;
   onReset: () => void;
+  analytics?: QuizAnalytics | null;
+  getFormattedTime?: (ms: number) => string;
+  onShare?: () => void;
 }
 
-export function QuizResults({ results, onReset }: QuizResultsProps) {
+export function QuizResults({ results, onReset, analytics, getFormattedTime, onShare }: QuizResultsProps) {
   const navigate = useNavigate();
   const percentage = Math.round((results.earnedPoints / results.totalPoints) * 100);
 
   const getGrade = () => {
-    if (percentage >= 90) return { grade: 'A', color: 'text-green-600' };
-    if (percentage >= 80) return { grade: 'B', color: 'text-green-500' };
-    if (percentage >= 70) return { grade: 'C', color: 'text-yellow-500' };
-    if (percentage >= 60) return { grade: 'D', color: 'text-orange-500' };
-    return { grade: 'F', color: 'text-red-500' };
+    if (percentage >= 90) return { grade: 'A', color: 'text-green-600 dark:text-green-400' };
+    if (percentage >= 80) return { grade: 'B', color: 'text-green-500 dark:text-green-400' };
+    if (percentage >= 70) return { grade: 'C', color: 'text-yellow-500 dark:text-yellow-400' };
+    if (percentage >= 60) return { grade: 'D', color: 'text-orange-500 dark:text-orange-400' };
+    return { grade: 'F', color: 'text-destructive' };
   };
 
   const { grade, color } = getGrade();
@@ -54,61 +60,100 @@ export function QuizResults({ results, onReset }: QuizResultsProps) {
                 <p className="text-sm text-muted-foreground">Points</p>
               </div>
               <div className="text-center">
-                <p className="text-2xl font-bold text-green-600">{results.correctCount}</p>
+                <p className="text-2xl font-bold text-green-600 dark:text-green-400">{results.correctCount}</p>
                 <p className="text-sm text-muted-foreground">Correct</p>
               </div>
               <div className="text-center">
-                <p className="text-2xl font-bold text-red-600">{results.incorrectCount}</p>
+                <p className="text-2xl font-bold text-destructive">{results.incorrectCount}</p>
                 <p className="text-sm text-muted-foreground">Incorrect</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Section Breakdown</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {results.sections.map((section, idx) => (
-              <div key={idx} className="p-4 rounded-lg bg-accent">
-                <div className="flex justify-between items-start mb-2">
-                  <div>
-                    <p className="font-medium">{section.sectionTitle}</p>
-                    <p className="text-xs text-muted-foreground capitalize">
-                      {section.sectionType.replace(/_/g, ' ')}
-                    </p>
-                  </div>
-                  <span className="text-lg font-bold">
-                    {section.earnedPoints} / {section.totalPoints}
-                  </span>
-                </div>
-                <div className="flex gap-4 text-sm">
-                  <span className="flex items-center gap-1 text-green-600">
-                    <CheckCircle2 className="h-4 w-4" />
-                    {section.correctCount} correct
-                  </span>
-                  <span className="flex items-center gap-1 text-red-600">
-                    <XCircle className="h-4 w-4" />
-                    {section.incorrectCount} incorrect
-                  </span>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        {/* Tabs for Results and Analytics */}
+        <Tabs defaultValue="breakdown" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="breakdown">Section Breakdown</TabsTrigger>
+            <TabsTrigger value="analytics" className="flex items-center gap-2">
+              <BarChart3 className="h-4 w-4" />
+              Analytics
+            </TabsTrigger>
+          </TabsList>
 
-        <div className="flex gap-4">
+          <TabsContent value="breakdown" className="mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Section Breakdown</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {results.sections.map((section, idx) => (
+                  <div key={idx} className="p-4 rounded-lg bg-accent">
+                    <div className="flex justify-between items-start mb-2">
+                      <div>
+                        <p className="font-medium">{section.sectionTitle}</p>
+                        <p className="text-xs text-muted-foreground capitalize">
+                          {section.sectionType.replace(/_/g, ' ')}
+                        </p>
+                      </div>
+                      <span className="text-lg font-bold">
+                        {section.earnedPoints} / {section.totalPoints}
+                      </span>
+                    </div>
+                    <div className="flex gap-4 text-sm">
+                      <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                        <CheckCircle2 className="h-4 w-4" />
+                        {section.correctCount} correct
+                      </span>
+                      <span className="flex items-center gap-1 text-destructive">
+                        <XCircle className="h-4 w-4" />
+                        {section.incorrectCount} incorrect
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="analytics" className="mt-4">
+            {analytics && getFormattedTime ? (
+              <AnalyticsDashboard 
+                analytics={analytics} 
+                getFormattedTime={getFormattedTime} 
+              />
+            ) : (
+              <Card>
+                <CardContent className="py-8 text-center text-muted-foreground">
+                  <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>Analytics data not available for this session.</p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+        </Tabs>
+
+        <div className="flex flex-wrap gap-4">
           <Button 
             variant="outline" 
-            className="flex-1"
+            className="flex-1 min-w-[140px]"
             onClick={() => navigate('/')}
           >
             <Home className="h-4 w-4 mr-2" />
             Back to Home
           </Button>
+          {onShare && (
+            <Button 
+              variant="outline" 
+              className="flex-1 min-w-[140px]"
+              onClick={onShare}
+            >
+              <Share2 className="h-4 w-4 mr-2" />
+              Share Quiz
+            </Button>
+          )}
           <Button 
-            className="flex-1"
+            className="flex-1 min-w-[140px]"
             onClick={onReset}
           >
             <RotateCcw className="h-4 w-4 mr-2" />

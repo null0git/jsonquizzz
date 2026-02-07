@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { QuestionRenderer } from '@/components/questions/QuestionRenderer';
 import { SectionProgress } from './SectionProgress';
@@ -8,6 +8,7 @@ import { QuizTimer } from './QuizTimer';
 import { ShareQuizDialog } from './ShareQuizDialog';
 import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { useQuiz } from '@/context/QuizContext';
+import { useQuizAnalytics } from '@/hooks/useQuizAnalytics';
 import { ArrowRight, RotateCcw, SkipForward, ListChecks } from 'lucide-react';
 import type { QuestionResult } from '@/types/quiz';
 import {
@@ -35,10 +36,48 @@ export function QuizPlayer() {
     navigateToQuestion,
   } = useQuiz();
 
+  const {
+    analytics,
+    initializeAnalytics,
+    startQuestion,
+    recordAnswer,
+    finalizeAnalytics,
+    getFormattedTime,
+  } = useQuizAnalytics();
+
   const [skippedQuestions, setSkippedQuestions] = useState<Set<string>>(new Set());
   const [showReview, setShowReview] = useState(false);
   const [showTimeUpDialog, setShowTimeUpDialog] = useState(false);
   const [isTimerPaused, setIsTimerPaused] = useState(false);
+  const [showShareDialog, setShowShareDialog] = useState(false);
+
+  // Initialize analytics when quiz loads
+  useEffect(() => {
+    if (quiz) {
+      const totalQuestions = quiz.sections.reduce((sum, s) => sum + s.questions.length, 0);
+      initializeAnalytics(quiz.quizId, quiz.title, totalQuestions);
+    }
+  }, [quiz, initializeAnalytics]);
+
+  // Track current question timing
+  useEffect(() => {
+    if (quiz && !isQuizComplete) {
+      const currentSection = quiz.sections[currentSectionIndex];
+      if (currentSection) {
+        const currentQuestion = currentSection.questions[currentQuestionIndex];
+        if (currentQuestion) {
+          startQuestion(currentQuestion.id, currentQuestion.points);
+        }
+      }
+    }
+  }, [quiz, currentSectionIndex, currentQuestionIndex, isQuizComplete, startQuestion]);
+
+  // Finalize analytics when quiz completes
+  useEffect(() => {
+    if (isQuizComplete) {
+      finalizeAnalytics();
+    }
+  }, [isQuizComplete, finalizeAnalytics]);
 
   const handleTimeUp = useCallback(() => {
     setIsTimerPaused(true);
@@ -84,7 +123,15 @@ export function QuizPlayer() {
   if (isQuizComplete) {
     const results = getQuizResults();
     if (results) {
-      return <QuizResults results={results} onReset={resetQuiz} />;
+      return (
+        <QuizResults 
+          results={results} 
+          onReset={resetQuiz}
+          analytics={analytics}
+          getFormattedTime={getFormattedTime}
+          onShare={() => setShowShareDialog(true)}
+        />
+      );
     }
   }
 
@@ -100,6 +147,15 @@ export function QuizPlayer() {
       newSet.delete(currentQuestion.id);
       return newSet;
     });
+    
+    // Record analytics
+    recordAnswer(
+      currentQuestion.id,
+      result.isCorrect,
+      result.pointsEarned,
+      result.maxPoints
+    );
+    
     submitAnswer(currentQuestion.id, result);
   };
 

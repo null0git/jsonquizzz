@@ -8,7 +8,7 @@
   <!-- Homepage - Quiz Generator -->
   <url>
     <loc>https://jsonquizzz.lovable.app/</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-02-07</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -21,13 +21,26 @@
   <!-- Prompt Templates Page -->
   <url>
     <loc>https://jsonquizzz.lovable.app/prompt-templates</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-02-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://storage.googleapis.com/gpt-engineer-file-uploads/5babjdBRPaUs9h6X0ccSg0vqLTW2/uploads/1769935111389-jsonquizzz.png</image:loc>
       <image:title>AI Prompt Templates for Quiz Generation</image:title>
       <image:caption>Ready-to-use prompts for generating quizzes with ChatGPT, Gemini, and other AI tools</image:caption>
+    </image:image>
+  </url>
+
+  <!-- FAQ Page -->
+  <url>
+    <loc>https://jsonquizzz.lovable.app/faq</loc>
+    <lastmod>2026-02-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://storage.googleapis.com/gpt-engineer-file-uploads/5babjdBRPaUs9h6X0ccSg0vqLTW2/uploads/1769935111389-jsonquizzz.png</image:loc>
+      <image:title>Frequently Asked Questions - JsonQuizzz</image:title>
+      <image:caption>Get answers to common questions about JsonQuizzz quiz platform</image:caption>
     </image:image>
   </url>
 

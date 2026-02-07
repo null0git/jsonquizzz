@@ -4,8 +4,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FileJson, Upload, AlertCircle, Copy, Check } from 'lucide-react';
+import { FileJson, Upload, AlertCircle, Copy, Check, HelpCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { validateQuizJson, parseQuiz } from '@/lib/quiz-validator';
+import { FileUpload } from './FileUpload';
 import type { Quiz } from '@/types/quiz';
 
 interface JsonInputProps {
@@ -16,6 +18,7 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
   const [jsonInput, setJsonInput] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
+  const [inputMethod, setInputMethod] = useState<'paste' | 'upload'>('paste');
 
   const handleLoadQuiz = () => {
     const validation = validateQuizJson(jsonInput);
@@ -253,40 +256,63 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
           <CardHeader>
             <CardTitle>Quiz JSON Input</CardTitle>
             <CardDescription>
-              Paste a valid quiz JSON following the required structure
+              Paste JSON or upload a file to start your quiz
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Textarea
-              placeholder="Paste your quiz JSON here..."
-              value={jsonInput}
-              onChange={(e) => setJsonInput(e.target.value)}
-              className="min-h-[300px] font-mono text-sm"
-            />
+            <Tabs value={inputMethod} onValueChange={(v) => setInputMethod(v as 'paste' | 'upload')}>
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="paste">Paste JSON</TabsTrigger>
+                <TabsTrigger value="upload">Upload File</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="paste" className="space-y-4 mt-4">
+                <Textarea
+                  placeholder="Paste your quiz JSON here..."
+                  value={jsonInput}
+                  onChange={(e) => setJsonInput(e.target.value)}
+                  className="min-h-[300px] font-mono text-sm"
+                />
 
-            {errors.length > 0 && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>
-                  <ul className="list-disc list-inside space-y-1">
-                    {errors.map((error, idx) => (
-                      <li key={idx}>{error}</li>
-                    ))}
-                  </ul>
-                </AlertDescription>
-              </Alert>
-            )}
+                {errors.length > 0 && (
+                  <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertDescription>
+                      <ul className="list-disc list-inside space-y-1">
+                        {errors.map((error, idx) => (
+                          <li key={idx}>{error}</li>
+                        ))}
+                      </ul>
+                    </AlertDescription>
+                  </Alert>
+                )}
 
-            <Button 
-              onClick={handleLoadQuiz} 
-              className="w-full"
-              disabled={!jsonInput.trim()}
-            >
-              <Upload className="h-4 w-4 mr-2" />
-              Load Quiz
-            </Button>
+                <Button 
+                  onClick={handleLoadQuiz} 
+                  className="w-full"
+                  disabled={!jsonInput.trim()}
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  Load Quiz
+                </Button>
+              </TabsContent>
+              
+              <TabsContent value="upload" className="mt-4">
+                <FileUpload onQuizLoad={onQuizLoad} />
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
+        
+        {/* Help Link */}
+        <div className="text-center">
+          <Button variant="link" asChild className="text-muted-foreground">
+            <Link to="/faq">
+              <HelpCircle className="h-4 w-4 mr-2" />
+              Need help? Check our FAQ
+            </Link>
+          </Button>
+        </div>
 
         <Card>
           <CardHeader>
