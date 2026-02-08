@@ -1,11 +1,23 @@
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Trophy, CheckCircle2, XCircle, RotateCcw, Home, BarChart3, Share2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Trophy, CheckCircle2, XCircle, RotateCcw, Home, BarChart3, Share2, FileDown, Printer } from 'lucide-react';
 import type { QuizResult } from '@/types/quiz';
 import type { QuizAnalytics } from '@/hooks/useQuizAnalytics';
 import { AnalyticsDashboard } from './AnalyticsDashboard';
 import { useNavigate } from 'react-router-dom';
+import { exportToPDF, downloadAsPDF } from '@/lib/pdf-export';
 
 interface QuizResultsProps {
   results: QuizResult;
@@ -17,6 +29,8 @@ interface QuizResultsProps {
 
 export function QuizResults({ results, onReset, analytics, getFormattedTime, onShare }: QuizResultsProps) {
   const navigate = useNavigate();
+  const [studentName, setStudentName] = useState('');
+  const [showExportDialog, setShowExportDialog] = useState(false);
   const percentage = Math.round((results.earnedPoints / results.totalPoints) * 100);
 
   const getGrade = () => {
@@ -25,6 +39,28 @@ export function QuizResults({ results, onReset, analytics, getFormattedTime, onS
     if (percentage >= 70) return { grade: 'C', color: 'text-yellow-500 dark:text-yellow-400' };
     if (percentage >= 60) return { grade: 'D', color: 'text-orange-500 dark:text-orange-400' };
     return { grade: 'F', color: 'text-destructive' };
+  };
+
+  const handlePrint = () => {
+    exportToPDF({
+      results,
+      analytics,
+      studentName: studentName || undefined,
+      includeAnalytics: true,
+      includeDetailedBreakdown: true,
+    });
+    setShowExportDialog(false);
+  };
+
+  const handleDownload = () => {
+    downloadAsPDF({
+      results,
+      analytics,
+      studentName: studentName || undefined,
+      includeAnalytics: true,
+      includeDetailedBreakdown: true,
+    });
+    setShowExportDialog(false);
   };
 
   const { grade, color } = getGrade();
@@ -142,6 +178,49 @@ export function QuizResults({ results, onReset, analytics, getFormattedTime, onS
             <Home className="h-4 w-4 mr-2" />
             Back to Home
           </Button>
+          
+          {/* Export/Print Dialog */}
+          <Dialog open={showExportDialog} onOpenChange={setShowExportDialog}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="flex-1 min-w-[140px]">
+                <FileDown className="h-4 w-4 mr-2" />
+                Export Results
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Export Quiz Results</DialogTitle>
+                <DialogDescription>
+                  Download or print your quiz results with detailed analytics.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="student-name">Student Name (Optional)</Label>
+                  <Input
+                    id="student-name"
+                    placeholder="Enter your name..."
+                    value={studentName}
+                    onChange={(e) => setStudentName(e.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Your name will appear on the exported document.
+                  </p>
+                </div>
+                <div className="flex gap-3">
+                  <Button onClick={handlePrint} className="flex-1 gap-2">
+                    <Printer className="h-4 w-4" />
+                    Print
+                  </Button>
+                  <Button onClick={handleDownload} variant="outline" className="flex-1 gap-2">
+                    <FileDown className="h-4 w-4" />
+                    Download
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+          
           {onShare && (
             <Button 
               variant="outline" 
