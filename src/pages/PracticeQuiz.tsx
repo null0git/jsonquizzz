@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { QuizProvider, useQuiz } from '@/context/QuizContext';
 import { QuizPlayer } from '@/components/quiz/QuizPlayer';
@@ -7,24 +7,27 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, AlertCircle, FileJson, ArrowLeft } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Loader2, AlertCircle, FileJson, ArrowLeft, Clock, Shield, Users } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { validateQuizJson, parseQuiz } from '@/lib/quiz-validator';
 import { Link } from 'react-router-dom';
-
-// Storage key for shared quizzes
-const SHARED_QUIZZES_KEY = 'jsonquizzz_shared_quizzes';
+import { loadSharedQuiz, saveQuizForSharing, getTimeUntilExpiration } from '@/lib/quiz-storage';
 
 function PracticeContent() {
   const { quizId } = useParams<{ quizId: string }>();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const { quiz, loadQuiz } = useQuiz();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showJsonInput, setShowJsonInput] = useState(false);
   const [jsonInput, setJsonInput] = useState('');
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [quizMetadata, setQuizMetadata] = useState<{
+    accessCount: number;
+    expiresAt: number;
+  } | null>(null);
+  const [isExpired, setIsExpired] = useState(false);
 
   useEffect(() => {
     if (!quizId) {
@@ -33,33 +36,42 @@ function PracticeContent() {
       return;
     }
 
-    // Try to load quiz from localStorage
-    try {
-      const storedQuizzes = localStorage.getItem(SHARED_QUIZZES_KEY);
-      if (storedQuizzes) {
-        const quizzes = JSON.parse(storedQuizzes) as Record<string, unknown>;
-        const storedQuiz = quizzes[quizId];
-        
-        if (storedQuiz && typeof storedQuiz === 'object') {
-          // Apply URL parameters for settings
-          const quizData = { ...storedQuiz } as Record<string, unknown>;
-          const settings = (quizData.settings || {}) as Record<string, unknown>;
-          
-          if (searchParams.get('shuffle') === 'true') {
-            settings.shuffleQuestions = true;
-          }
-          if (searchParams.get('shuffleOptions') === 'true') {
-            settings.shuffleOptions = true;
-          }
-          quizData.settings = settings;
-          
-          loadQuiz(quizData as unknown as Parameters<typeof loadQuiz>[0]);
-          setLoading(false);
-          return;
-        }
+    // Try to load quiz using secure storage system
+    const result = loadSharedQuiz(quizId);
+    
+    if (result) {
+      const { quiz: storedQuiz, metadata } = result;
+      
+      // Apply URL parameters for settings
+      const quizData = (typeof storedQuiz === 'object' && storedQuiz !== null) 
+        ? { ...storedQuiz as object } as Record<string, unknown>
+        : {} as Record<string, unknown>;
+      const existingSettings = (quizData.settings && typeof quizData.settings === 'object') 
+        ? quizData.settings as Record<string, unknown> 
+        : {};
+      const settings = { ...existingSettings };
+      
+      if (searchParams.get('shuffle') === 'true') {
+        settings.shuffleQuestions = true;
       }
-    } catch (e) {
-      console.error('Error loading stored quiz:', e);
+      if (searchParams.get('shuffleOptions') === 'true') {
+        settings.shuffleOptions = true;
+      }
+      quizData.settings = settings;
+      
+      setQuizMetadata({
+        accessCount: metadata.accessCount,
+        expiresAt: metadata.expiresAt,
+      });
+      
+      loadQuiz(quizData as unknown as Parameters<typeof loadQuiz>[0]);
+      setLoading(false);
+      return;
+    }
+
+    // Check if this might be an expired quiz
+    if (quizId.length === 16 && /^[A-Za-z0-9]+$/.test(quizId)) {
+      setIsExpired(true);
     }
 
     // Quiz not found in storage
@@ -78,11 +90,13 @@ function PracticeContent() {
     try {
       const parsedQuiz = parseQuiz(jsonInput);
       
-      // Store in localStorage for sharing
-      const storedQuizzes = localStorage.getItem(SHARED_QUIZZES_KEY);
-      const quizzes = storedQuizzes ? JSON.parse(storedQuizzes) : {};
-      quizzes[parsedQuiz.quizId] = parsedQuiz;
-      localStorage.setItem(SHARED_QUIZZES_KEY, JSON.stringify(quizzes));
+      // Save using secure storage system
+      const { shareId, expiresAt } = saveQuizForSharing(parsedQuiz);
+      
+      setQuizMetadata({
+        accessCount: 1,
+        expiresAt: expiresAt.getTime(),
+      });
       
       setValidationErrors([]);
       loadQuiz(parsedQuiz);
@@ -142,14 +156,35 @@ function PracticeContent() {
                 <div className="flex items-center gap-3">
                   <FileJson className="h-8 w-8 text-primary" />
                   <div>
-                    <CardTitle>Quiz Not Found</CardTitle>
+                    <CardTitle className="flex items-center gap-2">
+                      {isExpired ? 'Quiz Link Expired' : 'Quiz Not Found'}
+                      {isExpired && (
+                        <Badge variant="destructive" className="gap-1">
+                          <Clock className="h-3 w-3" />
+                          Expired
+                        </Badge>
+                      )}
+                    </CardTitle>
                     <p className="text-sm text-muted-foreground mt-1">
-                      The quiz "{quizId}" hasn't been loaded yet. Paste the quiz JSON below to start practicing.
+                      {isExpired 
+                        ? 'This quiz link has expired after 48 hours of inactivity. Ask the quiz owner to share a new link, or paste the quiz JSON below.'
+                        : `The quiz "${quizId}" hasn't been loaded yet. Paste the quiz JSON below to start practicing.`
+                      }
                     </p>
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                {isExpired && (
+                  <Alert>
+                    <Shield className="h-4 w-4" />
+                    <AlertDescription>
+                      For security, quiz links automatically expire after 48 hours of no access. 
+                      Each time someone opens the link, the expiration timer resets.
+                    </AlertDescription>
+                  </Alert>
+                )}
+                
                 <Textarea
                   placeholder="Paste your quiz JSON here..."
                   value={jsonInput}
