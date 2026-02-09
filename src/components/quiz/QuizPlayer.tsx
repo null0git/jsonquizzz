@@ -12,46 +12,27 @@ import { useQuizAnalytics } from '@/hooks/useQuizAnalytics';
 import { ArrowRight, RotateCcw, SkipForward, ListChecks } from 'lucide-react';
 import type { QuestionResult } from '@/types/quiz';
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-export function QuizPlayer() {
-  const { 
-    quiz, 
-    currentSectionIndex, 
-    currentQuestionIndex,
-    questionResults,
-    isQuizComplete,
-    submitAnswer,
-    nextQuestion,
-    getQuizResults,
-    resetQuiz,
-    navigateToQuestion,
+interface QuizPlayerProps {
+  shareId?: string | null;
+}
+
+export function QuizPlayer({ shareId }: QuizPlayerProps) {
+  const {
+    quiz, currentSectionIndex, currentQuestionIndex, questionResults,
+    isQuizComplete, submitAnswer, nextQuestion, getQuizResults, resetQuiz, navigateToQuestion,
   } = useQuiz();
 
-  const {
-    analytics,
-    initializeAnalytics,
-    startQuestion,
-    recordAnswer,
-    finalizeAnalytics,
-    getFormattedTime,
-  } = useQuizAnalytics();
+  const { analytics, initializeAnalytics, startQuestion, recordAnswer, finalizeAnalytics, getFormattedTime } = useQuizAnalytics();
 
   const [skippedQuestions, setSkippedQuestions] = useState<Set<string>>(new Set());
   const [showReview, setShowReview] = useState(false);
   const [showTimeUpDialog, setShowTimeUpDialog] = useState(false);
   const [isTimerPaused, setIsTimerPaused] = useState(false);
-  const [showShareDialog, setShowShareDialog] = useState(false);
 
-  // Initialize analytics when quiz loads
   useEffect(() => {
     if (quiz) {
       const totalQuestions = quiz.sections.reduce((sum, s) => sum + s.questions.length, 0);
@@ -59,61 +40,39 @@ export function QuizPlayer() {
     }
   }, [quiz, initializeAnalytics]);
 
-  // Track current question timing
   useEffect(() => {
     if (quiz && !isQuizComplete) {
       const currentSection = quiz.sections[currentSectionIndex];
       if (currentSection) {
         const currentQuestion = currentSection.questions[currentQuestionIndex];
-        if (currentQuestion) {
-          startQuestion(currentQuestion.id, currentQuestion.points);
-        }
+        if (currentQuestion) startQuestion(currentQuestion.id, currentQuestion.points);
       }
     }
   }, [quiz, currentSectionIndex, currentQuestionIndex, isQuizComplete, startQuestion]);
 
-  // Finalize analytics when quiz completes
   useEffect(() => {
-    if (isQuizComplete) {
-      finalizeAnalytics();
-    }
+    if (isQuizComplete) finalizeAnalytics();
   }, [isQuizComplete, finalizeAnalytics]);
 
   const handleTimeUp = useCallback(() => {
     setIsTimerPaused(true);
-    if (quiz?.timer?.autoSubmit) {
-      // Auto submit if configured
-      setShowTimeUpDialog(false);
-      // Force complete
-    } else {
-      setShowTimeUpDialog(true);
-    }
+    if (quiz?.timer?.autoSubmit) setShowTimeUpDialog(false);
+    else setShowTimeUpDialog(true);
   }, [quiz?.timer?.autoSubmit]);
 
   const handleSkipQuestion = useCallback(() => {
     if (!quiz) return;
     const currentSection = quiz.sections[currentSectionIndex];
     const currentQuestion = currentSection.questions[currentQuestionIndex];
-    
     setSkippedQuestions(prev => new Set(prev).add(currentQuestion.id));
     nextQuestion();
   }, [quiz, currentSectionIndex, currentQuestionIndex, nextQuestion]);
 
-  const handleNavigateToQuestion = useCallback((sectionIdx: number, questionIdx: number) => {
-    if (navigateToQuestion) {
-      navigateToQuestion(sectionIdx, questionIdx);
-    }
-  }, [navigateToQuestion]);
-
   const handleSubmitQuiz = useCallback(() => {
-    // Mark quiz as complete by navigating past the last question
     if (quiz) {
       const lastSection = quiz.sections.length - 1;
       const lastQuestion = quiz.sections[lastSection].questions.length - 1;
-      if (navigateToQuestion) {
-        navigateToQuestion(lastSection, lastQuestion);
-      }
-      // Then call next to complete
+      if (navigateToQuestion) navigateToQuestion(lastSection, lastQuestion);
       nextQuestion();
     }
   }, [quiz, navigateToQuestion, nextQuestion]);
@@ -124,12 +83,12 @@ export function QuizPlayer() {
     const results = getQuizResults();
     if (results) {
       return (
-        <QuizResults 
-          results={results} 
+        <QuizResults
+          results={results}
           onReset={resetQuiz}
           analytics={analytics}
           getFormattedTime={getFormattedTime}
-          onShare={() => setShowShareDialog(true)}
+          shareId={shareId || undefined}
         />
       );
     }
@@ -141,156 +100,99 @@ export function QuizPlayer() {
   const isAnswered = !!questionResult;
 
   const handleSubmit = (result: QuestionResult) => {
-    // Remove from skipped if it was skipped before
-    setSkippedQuestions(prev => {
-      const newSet = new Set(prev);
-      newSet.delete(currentQuestion.id);
-      return newSet;
-    });
-    
-    // Record analytics
-    recordAnswer(
-      currentQuestion.id,
-      result.isCorrect,
-      result.pointsEarned,
-      result.maxPoints
-    );
-    
+    setSkippedQuestions(prev => { const s = new Set(prev); s.delete(currentQuestion.id); return s; });
+    recordAnswer(currentQuestion.id, result.isCorrect, result.pointsEarned, result.maxPoints);
     submitAnswer(currentQuestion.id, result);
   };
 
-  // Calculate overall progress
   const totalQuestions = quiz.sections.reduce((sum, s) => sum + s.questions.length, 0);
   const answeredQuestions = questionResults.size;
   const progressPercent = (answeredQuestions / totalQuestions) * 100;
 
   return (
     <div className="min-h-screen bg-background transition-colors duration-300">
-      {/* Header */}
+      {/* Sticky mobile-friendly header */}
       <div className="border-b bg-card sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex-1 min-w-0">
-              <h1 className="text-xl font-bold truncate">{quiz.title}</h1>
-              <p className="text-sm text-muted-foreground">{currentSection.title}</p>
+              <h1 className="text-base sm:text-xl font-bold truncate">{quiz.title}</h1>
+              <p className="text-xs sm:text-sm text-muted-foreground truncate">{currentSection.title}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
               {quiz.timer?.enabled && (
-                <QuizTimer 
-                  duration={quiz.timer.duration}
-                  onTimeUp={handleTimeUp}
-                  isPaused={isTimerPaused}
-                  showWarningAt={quiz.timer.warningAt}
-                />
+                <QuizTimer duration={quiz.timer.duration} onTimeUp={handleTimeUp} isPaused={isTimerPaused} showWarningAt={quiz.timer.warningAt} />
               )}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setShowReview(!showReview)}
-                className="rounded-full"
-                title="Review Questions"
-              >
-                <ListChecks className="h-5 w-5" />
+              <Button variant="ghost" size="icon" onClick={() => setShowReview(!showReview)} className="rounded-full h-8 w-8 sm:h-9 sm:w-9" title="Review">
+                <ListChecks className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
               <ShareQuizDialog quiz={quiz} />
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={resetQuiz}
-                className="rounded-full"
-                title="Restart Quiz"
-              >
-                <RotateCcw className="h-5 w-5" />
+              <Button variant="ghost" size="icon" onClick={resetQuiz} className="rounded-full h-8 w-8 sm:h-9 sm:w-9" title="Restart">
+                <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
               <DarkModeToggle />
             </div>
           </div>
-          
           {/* Progress bar */}
-          <div className="mt-3">
-            <div className="flex items-center justify-between text-sm text-muted-foreground mb-1">
+          <div className="mt-2">
+            <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
               <span>Progress</span>
-              <span>{answeredQuestions} / {totalQuestions} questions</span>
+              <span>{answeredQuestions}/{totalQuestions}</span>
             </div>
-            <div className="h-2 bg-muted rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-primary transition-all duration-300 rounded-full"
-                style={{ width: `${progressPercent}%` }}
-              />
+            <div className="h-1.5 sm:h-2 bg-muted rounded-full overflow-hidden">
+              <div className="h-full bg-primary transition-all duration-300 rounded-full" style={{ width: `${progressPercent}%` }} />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-6">
-        <div className="grid md:grid-cols-[1fr_300px] gap-6">
+      <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+        {/* Mobile: show review as overlay, Desktop: sidebar */}
+        <div className="grid md:grid-cols-[1fr_280px] gap-4 sm:gap-6">
           <div className="space-y-4">
-            <QuestionRenderer
-              question={currentQuestion}
-              onSubmit={handleSubmit}
-              isAnswered={isAnswered}
-              result={questionResult}
-            />
-
+            <QuestionRenderer question={currentQuestion} onSubmit={handleSubmit} isAnswered={isAnswered} result={questionResult} />
             <div className="flex justify-between gap-2">
               {!isAnswered && quiz.mode === 'test' && (
-                <Button 
-                  variant="outline" 
-                  onClick={handleSkipQuestion}
-                  className="gap-2"
-                >
-                  <SkipForward className="h-4 w-4" />
-                  Skip for now
+                <Button variant="outline" onClick={handleSkipQuestion} className="gap-2 text-sm">
+                  <SkipForward className="h-4 w-4" /> Skip
                 </Button>
               )}
-              
               {isAnswered && (
-                <Button onClick={nextQuestion} className="gap-2 ml-auto">
-                  Next Question
-                  <ArrowRight className="h-4 w-4" />
+                <Button onClick={nextQuestion} className="gap-2 ml-auto text-sm">
+                  Next <ArrowRight className="h-4 w-4" />
                 </Button>
               )}
             </div>
           </div>
 
-          <div className="order-first md:order-last space-y-4">
+          {/* Sidebar - hidden on mobile unless review is toggled */}
+          <div className={`${showReview ? 'block' : 'hidden'} md:block order-first md:order-last`}>
             {showReview ? (
               <QuizReview
                 sections={quiz.sections}
                 questionResults={questionResults}
                 skippedQuestions={skippedQuestions}
-                onNavigateToQuestion={handleNavigateToQuestion}
+                onNavigateToQuestion={(s, q) => navigateToQuestion(s, q)}
                 onSubmitQuiz={handleSubmitQuiz}
                 currentSectionIndex={currentSectionIndex}
                 currentQuestionIndex={currentQuestionIndex}
               />
             ) : (
-              <SectionProgress
-                sections={quiz.sections}
-                currentSectionIndex={currentSectionIndex}
-                currentQuestionIndex={currentQuestionIndex}
-              />
+              <SectionProgress sections={quiz.sections} currentSectionIndex={currentSectionIndex} currentQuestionIndex={currentQuestionIndex} />
             )}
           </div>
         </div>
       </div>
 
-      {/* Time Up Dialog */}
       <AlertDialog open={showTimeUpDialog} onOpenChange={setShowTimeUpDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Time's Up!</AlertDialogTitle>
-            <AlertDialogDescription>
-              Your time has expired. Would you like to submit your quiz now, or continue reviewing your answers?
-            </AlertDialogDescription>
+            <AlertDialogDescription>Your time has expired. Submit now or continue reviewing?</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setIsTimerPaused(false)}>
-              Continue Reviewing
-            </AlertDialogCancel>
-            <AlertDialogAction onClick={handleSubmitQuiz}>
-              Submit Quiz
-            </AlertDialogAction>
+            <AlertDialogCancel onClick={() => setIsTimerPaused(false)}>Continue</AlertDialogCancel>
+            <AlertDialogAction onClick={handleSubmitQuiz}>Submit Quiz</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

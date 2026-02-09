@@ -4,7 +4,7 @@ import { JsonInput } from '@/components/quiz/JsonInput';
 import { QuizPlayer } from '@/components/quiz/QuizPlayer';
 import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { Button } from '@/components/ui/button';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { QuizSEO } from '@/components/QuizSEO';
@@ -15,18 +15,25 @@ function QuizContent() {
   if (!quiz) {
     return (
       <>
-        <SEO 
+        <SEO
           canonicalUrl="/"
           title="Create Interactive Quizzes from JSON"
-          description="Transform JSON into interactive quizzes instantly. Support for multiple choice, true/false, matching, numeric & short answer questions. Free, no signup required. Perfect for students and educators."
+          description="Transform JSON into interactive quizzes instantly. Support for multiple choice, true/false, matching, numeric & short answer questions. Free, no signup required."
         />
         <div className="relative min-h-screen bg-background transition-colors duration-300">
-          <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 flex items-center gap-1 sm:gap-2">
             <DarkModeToggle />
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm">
               <Link to="/prompt-templates">
-                <Sparkles className="h-4 w-4 mr-2" />
-                Prompt Templates
+                <Sparkles className="h-4 w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Prompt Templates</span>
+                <span className="sm:hidden">Templates</span>
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm">
+              <Link to="/faq">
+                <HelpCircle className="h-4 w-4 sm:mr-1" />
+                <span className="hidden sm:inline">FAQ</span>
               </Link>
             </Button>
           </div>
@@ -44,14 +51,12 @@ function QuizContent() {
   );
 }
 
-const Index = () => {
-  return (
-    <ThemeProvider>
-      <QuizProvider>
-        <QuizContent />
-      </QuizProvider>
-    </ThemeProvider>
-  );
-};
+const Index = () => (
+  <ThemeProvider>
+    <QuizProvider>
+      <QuizContent />
+    </QuizProvider>
+  </ThemeProvider>
+);
 
 export default Index;
