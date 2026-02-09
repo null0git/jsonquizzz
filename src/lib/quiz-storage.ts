@@ -1,16 +1,16 @@
-// Secure Quiz Storage System with 48-hour expiration
-// Uses localStorage with encrypted-like unique IDs
+// Quiz Storage System using Supabase database
+// Quizzes are stored in the database and accessible across devices
+// Links expire after 48 hours of inactivity
 
-const SHARED_QUIZZES_KEY = 'jsonquizzz_shared_quizzes';
-const QUIZ_METADATA_KEY = 'jsonquizzz_quiz_metadata';
+import { supabase } from '@/integrations/supabase/client';
 
 export interface StoredQuizMetadata {
   shareId: string;
-  quizId: string;
-  createdAt: number;
-  lastAccessedAt: number;
+  quizTitle: string;
+  createdAt: string;
+  lastAccessedAt: string;
   accessCount: number;
-  expiresAt: number;
+  expiresAt: string;
 }
 
 // Generate a secure 16-character alphanumeric ID
@@ -21,174 +21,143 @@ export function generateSecureShareId(): string {
   return Array.from(array, byte => chars[byte % chars.length]).join('');
 }
 
-// Get the expiration time (48 hours from now)
-function getExpirationTime(): number {
-  return Date.now() + (48 * 60 * 60 * 1000); // 48 hours in milliseconds
-}
-
-// Clean up expired quizzes
-export function cleanupExpiredQuizzes(): void {
-  try {
-    const metadata = getQuizMetadata();
-    const now = Date.now();
-    const expiredIds: string[] = [];
-
-    Object.entries(metadata).forEach(([shareId, meta]) => {
-      // Check if expired (48 hours since last access)
-      if (now > meta.expiresAt) {
-        expiredIds.push(shareId);
-      }
-    });
-
-    if (expiredIds.length > 0) {
-      // Remove expired quizzes
-      const storedQuizzes = getStoredQuizzes();
-      expiredIds.forEach(shareId => {
-        delete storedQuizzes[shareId];
-        delete metadata[shareId];
-      });
-
-      localStorage.setItem(SHARED_QUIZZES_KEY, JSON.stringify(storedQuizzes));
-      localStorage.setItem(QUIZ_METADATA_KEY, JSON.stringify(metadata));
-      
-      console.log(`Cleaned up ${expiredIds.length} expired quiz(es)`);
-    }
-  } catch (e) {
-    console.error('Error cleaning up expired quizzes:', e);
-  }
-}
-
-// Get stored quizzes
-function getStoredQuizzes(): Record<string, unknown> {
-  try {
-    const stored = localStorage.getItem(SHARED_QUIZZES_KEY);
-    return stored ? JSON.parse(stored) : {};
-  } catch {
-    return {};
-  }
-}
-
-// Get quiz metadata
-function getQuizMetadata(): Record<string, StoredQuizMetadata> {
-  try {
-    const stored = localStorage.getItem(QUIZ_METADATA_KEY);
-    return stored ? JSON.parse(stored) : {};
-  } catch {
-    return {};
-  }
-}
-
-// Save a quiz for sharing (only called when user clicks Share)
-export function saveQuizForSharing(quiz: unknown): { shareId: string; expiresAt: Date } {
-  cleanupExpiredQuizzes(); // Clean up before saving new quiz
-  
+// Save a quiz for sharing
+export async function saveQuizForSharing(quiz: unknown): Promise<{ shareId: string; expiresAt: Date }> {
   const shareId = generateSecureShareId();
-  const now = Date.now();
-  const expiresAt = getExpirationTime();
-  
-  // Save quiz data
-  const storedQuizzes = getStoredQuizzes();
-  storedQuizzes[shareId] = quiz;
-  localStorage.setItem(SHARED_QUIZZES_KEY, JSON.stringify(storedQuizzes));
-  
-  // Save metadata
-  const metadata = getQuizMetadata();
-  metadata[shareId] = {
-    shareId,
-    quizId: (quiz as { quizId?: string })?.quizId || 'unknown',
-    createdAt: now,
-    lastAccessedAt: now,
-    accessCount: 0,
-    expiresAt,
-  };
-  localStorage.setItem(QUIZ_METADATA_KEY, JSON.stringify(metadata));
-  
-  return { shareId, expiresAt: new Date(expiresAt) };
+  const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+  const quizTitle = (quiz as { title?: string })?.title || 'Untitled Quiz';
+
+  const { error } = await supabase.from('shared_quizzes').insert([{
+    share_id: shareId,
+    quiz_data: JSON.parse(JSON.stringify(quiz)),
+    quiz_title: quizTitle,
+    expires_at: expiresAt.toISOString(),
+  }]);
+
+  if (error) {
+    console.error('Error saving quiz:', error);
+    throw new Error('Failed to save quiz for sharing');
+  }
+
+  return { shareId, expiresAt };
 }
 
 // Load a shared quiz by shareId
-export function loadSharedQuiz(shareId: string): { quiz: unknown; metadata: StoredQuizMetadata } | null {
-  cleanupExpiredQuizzes(); // Clean up expired quizzes first
-  
-  try {
-    const storedQuizzes = getStoredQuizzes();
-    const metadata = getQuizMetadata();
-    
-    const quiz = storedQuizzes[shareId];
-    const meta = metadata[shareId];
-    
-    if (!quiz || !meta) {
-      return null;
-    }
-    
-    // Check if expired
-    if (Date.now() > meta.expiresAt) {
-      // Clean up this specific quiz
-      delete storedQuizzes[shareId];
-      delete metadata[shareId];
-      localStorage.setItem(SHARED_QUIZZES_KEY, JSON.stringify(storedQuizzes));
-      localStorage.setItem(QUIZ_METADATA_KEY, JSON.stringify(metadata));
-      return null;
-    }
-    
-    // Update access time and count (extends expiration by 48 hours from last access)
-    meta.lastAccessedAt = Date.now();
-    meta.expiresAt = getExpirationTime();
-    meta.accessCount++;
-    metadata[shareId] = meta;
-    localStorage.setItem(QUIZ_METADATA_KEY, JSON.stringify(metadata));
-    
-    return { quiz, metadata: meta };
-  } catch (e) {
-    console.error('Error loading shared quiz:', e);
+export async function loadSharedQuiz(shareId: string): Promise<{
+  quiz: unknown;
+  metadata: StoredQuizMetadata;
+} | null> {
+  const { data, error } = await supabase
+    .from('shared_quizzes')
+    .select('*')
+    .eq('share_id', shareId)
+    .single();
+
+  if (error || !data) return null;
+
+  // Check if expired
+  if (new Date(data.expires_at) < new Date()) {
     return null;
   }
+
+  // Update access time and extend expiration
+  const newExpiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+  await supabase
+    .from('shared_quizzes')
+    .update({
+      last_accessed_at: new Date().toISOString(),
+      expires_at: newExpiresAt.toISOString(),
+      access_count: (data.access_count || 0) + 1,
+    })
+    .eq('share_id', shareId);
+
+  return {
+    quiz: data.quiz_data,
+    metadata: {
+      shareId: data.share_id,
+      quizTitle: data.quiz_title || '',
+      createdAt: data.created_at,
+      lastAccessedAt: data.last_accessed_at,
+      accessCount: (data.access_count || 0) + 1,
+      expiresAt: newExpiresAt.toISOString(),
+    },
+  };
 }
 
-// Get quiz metadata by shareId
-export function getQuizMetadataById(shareId: string): StoredQuizMetadata | null {
-  const metadata = getQuizMetadata();
-  return metadata[shareId] || null;
-}
+// Submit a leaderboard entry
+export async function submitLeaderboardEntry(entry: {
+  shareId: string;
+  studentName: string;
+  scorePercent: number;
+  earnedPoints: number;
+  totalPoints: number;
+  correctCount: number;
+  totalQuestions: number;
+  timeSpentMs?: number;
+}): Promise<boolean> {
+  const { error } = await supabase.from('leaderboard_entries').insert({
+    share_id: entry.shareId,
+    student_name: entry.studentName,
+    score_percent: entry.scorePercent,
+    earned_points: entry.earnedPoints,
+    total_points: entry.totalPoints,
+    correct_count: entry.correctCount,
+    total_questions: entry.totalQuestions,
+    time_spent_ms: entry.timeSpentMs || null,
+  });
 
-// Get all shared quizzes (for admin/analytics purposes)
-export function getAllSharedQuizzes(): StoredQuizMetadata[] {
-  cleanupExpiredQuizzes();
-  const metadata = getQuizMetadata();
-  return Object.values(metadata);
-}
-
-// Delete a shared quiz
-export function deleteSharedQuiz(shareId: string): boolean {
-  try {
-    const storedQuizzes = getStoredQuizzes();
-    const metadata = getQuizMetadata();
-    
-    if (storedQuizzes[shareId]) {
-      delete storedQuizzes[shareId];
-      delete metadata[shareId];
-      localStorage.setItem(SHARED_QUIZZES_KEY, JSON.stringify(storedQuizzes));
-      localStorage.setItem(QUIZ_METADATA_KEY, JSON.stringify(metadata));
-      return true;
-    }
-    return false;
-  } catch {
+  if (error) {
+    console.error('Error submitting leaderboard entry:', error);
     return false;
   }
+  return true;
+}
+
+// Get leaderboard for a quiz
+export async function getLeaderboard(shareId: string): Promise<Array<{
+  id: string;
+  studentName: string;
+  scorePercent: number;
+  earnedPoints: number;
+  totalPoints: number;
+  correctCount: number;
+  totalQuestions: number;
+  timeSpentMs: number | null;
+  completedAt: string;
+}>> {
+  const { data, error } = await supabase
+    .from('leaderboard_entries')
+    .select('*')
+    .eq('share_id', shareId)
+    .order('score_percent', { ascending: false })
+    .order('time_spent_ms', { ascending: true })
+    .limit(50);
+
+  if (error || !data) return [];
+
+  return data.map(entry => ({
+    id: entry.id,
+    studentName: entry.student_name,
+    scorePercent: entry.score_percent,
+    earnedPoints: Number(entry.earned_points),
+    totalPoints: Number(entry.total_points),
+    correctCount: entry.correct_count,
+    totalQuestions: entry.total_questions,
+    timeSpentMs: entry.time_spent_ms ? Number(entry.time_spent_ms) : null,
+    completedAt: entry.completed_at,
+  }));
 }
 
 // Format time remaining until expiration
-export function getTimeUntilExpiration(expiresAt: number): string {
-  const now = Date.now();
-  const remaining = expiresAt - now;
-  
+export function getTimeUntilExpiration(expiresAt: number | string): string {
+  const expiresAtMs = typeof expiresAt === 'string' ? new Date(expiresAt).getTime() : expiresAt;
+  const remaining = expiresAtMs - Date.now();
+
   if (remaining <= 0) return 'Expired';
-  
+
   const hours = Math.floor(remaining / (60 * 60 * 1000));
   const minutes = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
-  
-  if (hours > 0) {
-    return `${hours}h ${minutes}m`;
-  }
+
+  if (hours > 0) return `${hours}h ${minutes}m`;
   return `${minutes}m`;
 }
