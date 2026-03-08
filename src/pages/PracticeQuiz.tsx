@@ -25,15 +25,18 @@ function PracticeContent() {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [isExpired, setIsExpired] = useState(false);
   const [shareId, setShareId] = useState<string | null>(null);
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   useEffect(() => {
+    if (hasLoaded) return;
+
     if (!quizId) {
       setError('No quiz ID provided');
       setLoading(false);
+      setHasLoaded(true);
       return;
     }
 
-    // Load quiz from database
     loadSharedQuiz(quizId).then(result => {
       if (result) {
         const { quiz: storedQuiz } = result;
@@ -52,15 +55,16 @@ function PracticeContent() {
         setShareId(quizId);
         loadQuiz(quizData as unknown as Parameters<typeof loadQuiz>[0]);
       } else {
-        // Check if this might be an expired quiz (16-char alphanumeric)
         if (quizId.length === 16 && /^[A-Za-z0-9]+$/.test(quizId)) {
           setIsExpired(true);
         }
         setShowJsonInput(true);
       }
       setLoading(false);
+      setHasLoaded(true);
     });
-  }, [quizId, loadQuiz, searchParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quizId, hasLoaded]);
 
   const handleLoadJson = () => {
     const validation = validateQuizJson(jsonInput);
