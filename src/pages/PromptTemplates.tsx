@@ -1106,6 +1106,245 @@ Output Format:
   }
 ];
 
+const subjectTemplates: PromptTemplate[] = [
+  {
+    id: 'exam-prep',
+    type: 'Exam Preparation',
+    title: 'Exam Preparation Pack',
+    description: 'Comprehensive exam prep with varied question types and difficulty levels.',
+    recommendedTool: 'ChatGPT (GPT-4), Gemini Pro',
+    icon: <Sparkles className="h-5 w-5" />,
+    template: `Generate a comprehensive EXAM PREPARATION quiz pack for the JsonQuizzz platform.
+
+**Subject**: [INSERT YOUR TOPIC HERE]
+**Exam Type**: [midterm/final/standardized/certification]
+**Difficulty**: Progressive (easy → medium → hard)
+**Number of Questions**: [INSERT NUMBER] per section
+
+Create a quiz with these sections in order:
+1. "multiple_choice_single" - Core Concepts (easy-medium, 10 questions)
+2. "true_false" - Quick Fact Check (5 questions)
+3. "fill_in_blank" - Key Terms & Definitions (5 questions with dropdown options)
+4. "matching" - Concept Relationships (3 questions, 4+ pairs each)
+5. "short_answer" - Critical Thinking (3 questions with multiple acceptable answers)
+6. "ordering" - Process & Sequence (3 questions)
+7. "reading_comprehension" - Applied Knowledge (1 passage with 4 sub-questions)
+
+Requirements:
+- Mode: "practice"
+- Include detailed explanations that teach, not just state the answer
+- Hints should guide thinking, not give away the answer
+- Progress from recall → understanding → application
+- Include optionFeedback for all MCQ wrong answers
+- Points: easy=5, medium=10, hard=15
+
+Output the complete JSON following the exact format for each question type.`
+  },
+  {
+    id: 'vocab-builder',
+    type: 'Vocabulary',
+    title: 'Vocabulary Builder',
+    description: 'Multi-format vocabulary practice with definitions, usage, and context.',
+    recommendedTool: 'ChatGPT, Gemini',
+    icon: <Sparkles className="h-5 w-5" />,
+    template: `Generate a vocabulary builder quiz for the JsonQuizzz platform.
+
+**Subject/Language**: [INSERT YOUR TOPIC HERE]
+**Vocabulary Level**: [beginner/intermediate/advanced]
+**Number of Words**: [INSERT NUMBER]
+
+Create these sections:
+1. "matching" - Match words to definitions (pairs object)
+2. "fill_in_blank" - Use words in context sentences (blanks with options)
+3. "multiple_choice_single" - Choose the correct definition
+4. "error_identification" - Find the misused word in sentences (sentence, errorWord, correction)
+5. "highlight_word" - Identify parts of speech in sentences (sentence, words array, correctWords)
+
+Requirements:
+- Mode: "practice"
+- Use real-world sentences for context
+- Include etymology or memory aids in hints
+- Explanations should include example usage
+- 10 points per question`
+  },
+  {
+    id: 'math-practice',
+    type: 'Mathematics',
+    title: 'Math Problem Set',
+    description: 'Step-by-step math problems with numeric answers and tolerance.',
+    recommendedTool: 'ChatGPT (GPT-4)',
+    icon: <Sparkles className="h-5 w-5" />,
+    template: `Generate a mathematics quiz for the JsonQuizzz platform.
+
+**Math Topic**: [INSERT YOUR TOPIC HERE] (e.g., Algebra, Calculus, Geometry, Statistics)
+**Level**: [INSERT LEVEL]
+**Number of Problems**: [INSERT NUMBER]
+
+Create these sections:
+1. "numeric" - Calculation problems (correctAnswer as number, tolerance for rounding)
+2. "multiple_choice_single" - Conceptual understanding (4 options)
+3. "ordering" - Order mathematical steps (items shuffled, correctOrder)
+4. "fill_in_blank" - Complete equations (blanks with numeric/text options)
+5. "true_false" - Mathematical statements
+
+Requirements:
+- Mode: "practice"
+- Include step-by-step solutions in explanations
+- Set appropriate tolerance for decimal answers (e.g., tolerance: 0.01)
+- Hints should suggest the method/formula to use
+- Use LaTeX-style notation where helpful (e.g., x² for x squared)
+- Points: 10-20 based on complexity`
+  },
+  {
+    id: 'language-learning',
+    type: 'Language Learning',
+    title: 'Language Learning Quiz',
+    description: 'Grammar, vocabulary, and comprehension for language learners.',
+    recommendedTool: 'ChatGPT, Gemini',
+    icon: <Sparkles className="h-5 w-5" />,
+    template: `Generate a language learning quiz for the JsonQuizzz platform.
+
+**Target Language**: [INSERT LANGUAGE]
+**Proficiency Level**: [A1/A2/B1/B2/C1/C2]
+**Focus Area**: [grammar/vocabulary/reading/mixed]
+**Number of Questions**: [INSERT NUMBER]
+
+Create these sections:
+1. "fill_in_blank" - Grammar exercises (conjugations, prepositions, articles)
+2. "matching" - Vocabulary pairs (word → translation)
+3. "error_identification" - Find grammar mistakes (sentence, errorWord, correction)
+4. "ordering" - Build correct sentences from shuffled words
+5. "reading_comprehension" - Short passage with comprehension questions
+6. "word_bank" - Fill sentences using word bank (with distractors)
+7. "highlight_word" - Identify specific parts of speech
+
+Requirements:
+- Mode: "practice"
+- Questions should be IN the target language where appropriate
+- Explanations can be in English (or learner's native language)
+- Include pronunciation tips in hints when relevant
+- Points: 5-15 based on difficulty`
+  },
+  {
+    id: 'science-lab',
+    type: 'Science',
+    title: 'Science & Lab Quiz',
+    description: 'Scientific method, lab procedures, and conceptual understanding.',
+    recommendedTool: 'ChatGPT (GPT-4), Gemini Pro',
+    icon: <Sparkles className="h-5 w-5" />,
+    template: `Generate a science quiz for the JsonQuizzz platform.
+
+**Science Subject**: [INSERT YOUR TOPIC HERE] (Biology, Chemistry, Physics, etc.)
+**Topic/Chapter**: [INSERT SPECIFIC TOPIC]
+**Level**: [INSERT LEVEL]
+**Number of Questions**: [INSERT NUMBER]
+
+Create these sections:
+1. "multiple_choice_single" - Conceptual questions (4 options, optionFeedback)
+2. "true_false" - Scientific facts and common misconceptions
+3. "ordering" - Lab procedure steps / process sequences
+4. "matching" - Terms to definitions, scientists to discoveries, etc.
+5. "numeric" - Calculations with units (include tolerance)
+6. "fill_in_blank" - Complete scientific statements
+7. "multi_part" - Complex scenarios with multiple sub-questions
+
+Requirements:
+- Mode: "practice"
+- Address common misconceptions in explanations
+- Include safety notes in lab-related hints
+- Use proper scientific notation and units
+- Points: 5-20 based on complexity`
+  },
+  {
+    id: 'history-social',
+    type: 'History/Social Studies',
+    title: 'History & Social Studies',
+    description: 'Timeline events, cause-effect, and critical analysis.',
+    recommendedTool: 'ChatGPT (GPT-4)',
+    icon: <Sparkles className="h-5 w-5" />,
+    template: `Generate a history/social studies quiz for the JsonQuizzz platform.
+
+**Period/Topic**: [INSERT YOUR TOPIC HERE]
+**Region/Focus**: [INSERT REGION]
+**Level**: [INSERT LEVEL]
+**Number of Questions**: [INSERT NUMBER]
+
+Create these sections:
+1. "ordering" - Chronological ordering of events
+2. "matching" - People to achievements, dates to events, causes to effects
+3. "multiple_choice_single" - Analysis and interpretation questions
+4. "reading_comprehension" - Primary source analysis with sub-questions
+5. "true_false" - Historical facts vs myths
+6. "short_answer" - Brief explanations of significance
+
+Requirements:
+- Mode: "practice"
+- Include primary source excerpts where possible
+- Multiple perspectives in explanations
+- Connect events to broader themes
+- Points: 5-15 based on complexity`
+  },
+  {
+    id: 'coding-quiz',
+    type: 'Programming',
+    title: 'Programming & CS Quiz',
+    description: 'Code analysis, debugging, algorithms, and data structures.',
+    recommendedTool: 'ChatGPT (GPT-4)',
+    icon: <Sparkles className="h-5 w-5" />,
+    template: `Generate a programming/computer science quiz for the JsonQuizzz platform.
+
+**Language/Topic**: [INSERT YOUR TOPIC HERE] (Python, JavaScript, Data Structures, Algorithms, etc.)
+**Level**: [beginner/intermediate/advanced]
+**Number of Questions**: [INSERT NUMBER]
+
+Create these sections:
+1. "multiple_choice_single" - What does this code output? (include code snippets in questions)
+2. "error_identification" - Find the bug in the code (sentence = code line, errorWord = bug, correction = fix)
+3. "ordering" - Order algorithm steps / execution flow
+4. "fill_in_blank" - Complete code snippets (blanks with code options)
+5. "true_false" - Language features and CS concepts
+6. "matching" - Match concepts to definitions, Big-O to algorithms
+7. "short_answer" - Explain concepts in your own words
+
+Requirements:
+- Mode: "practice"
+- Use realistic code examples
+- Explain why wrong answers are wrong (common mistakes)
+- Include time/space complexity in algorithm explanations
+- Points: 10-20 based on difficulty`
+  },
+  {
+    id: 'medical-nursing',
+    type: 'Medical/Nursing',
+    title: 'Medical & Nursing Practice',
+    description: 'Clinical scenarios, pharmacology, and patient care.',
+    recommendedTool: 'ChatGPT (GPT-4)',
+    icon: <Sparkles className="h-5 w-5" />,
+    template: `Generate a medical/nursing practice quiz for the JsonQuizzz platform.
+
+**Specialty**: [INSERT YOUR TOPIC HERE] (Pharmacology, Anatomy, Patient Care, etc.)
+**Exam Type**: [NCLEX-style/USMLE-style/general]
+**Number of Questions**: [INSERT NUMBER]
+
+Create these sections:
+1. "multiple_choice_single" - Clinical scenario questions (NCLEX-style, 4 options)
+2. "multiple_choice_multiple" - Select ALL that apply (correctAnswers array)
+3. "ordering" - Priority/sequence of interventions
+4. "matching" - Drug names to classifications, symptoms to conditions
+5. "true_false" - Pharmacology facts, normal lab values
+6. "reading_comprehension" - Patient case study with follow-up questions
+
+Requirements:
+- Mode: "practice"
+- Use realistic clinical scenarios
+- Include rationale for why each wrong answer is incorrect
+- Reference evidence-based guidelines in explanations
+- Add safety warnings in hints where applicable
+- Points: 10-15`
+  }
+];
+
+
 function PromptTemplatesContent() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [customizations, setCustomizations] = useState<Record<string, { topic: string; difficulty: string; count: string }>>({});
@@ -1343,12 +1582,34 @@ function PromptTemplatesContent() {
             </CardContent>
           </Card>
 
+          {/* Prompt Builder CTA */}
+          <Card className="bg-primary/5 border-primary/30">
+            <CardContent className="flex flex-col sm:flex-row items-center gap-4 pt-6">
+              <div className="p-3 bg-primary/10 rounded-lg">
+                <Sparkles className="h-6 w-6 text-primary" />
+              </div>
+              <div className="flex-1 text-center sm:text-left">
+                <p className="font-medium">Want a fully customized prompt?</p>
+                <p className="text-sm text-muted-foreground">
+                  Use our interactive Prompt Builder to configure every detail — question types, Bloom's taxonomy, language, timer, and more.
+                </p>
+              </div>
+              <Button asChild>
+                <Link to="/prompt-builder">
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  Open Prompt Builder
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
           <Tabs defaultValue="basic" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="basic">Basic</TabsTrigger>
-              <TabsTrigger value="advanced">Advanced</TabsTrigger>
-              <TabsTrigger value="media">Media</TabsTrigger>
-              <TabsTrigger value="combined">Combined</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-5">
+              <TabsTrigger value="basic" className="text-xs sm:text-sm">Basic</TabsTrigger>
+              <TabsTrigger value="advanced" className="text-xs sm:text-sm">Advanced</TabsTrigger>
+              <TabsTrigger value="media" className="text-xs sm:text-sm">Media</TabsTrigger>
+              <TabsTrigger value="combined" className="text-xs sm:text-sm">Combined</TabsTrigger>
+              <TabsTrigger value="subjects" className="text-xs sm:text-sm">Subjects</TabsTrigger>
             </TabsList>
 
             <TabsContent value="basic" className="mt-6">
@@ -1404,6 +1665,20 @@ function PromptTemplatesContent() {
               </Card>
               <Accordion type="single" collapsible className="space-y-4">
                 {combinedTemplates.map(renderTemplateCard)}
+              </Accordion>
+            </TabsContent>
+
+            <TabsContent value="subjects" className="mt-6">
+              <Card className="mb-4">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg">Subject-Specific Templates</CardTitle>
+                  <CardDescription>
+                    Ready-made prompts for specific subjects — exam prep, math, science, languages, coding, medical, and more
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+              <Accordion type="single" collapsible className="space-y-4">
+                {subjectTemplates.map(renderTemplateCard)}
               </Accordion>
             </TabsContent>
           </Tabs>

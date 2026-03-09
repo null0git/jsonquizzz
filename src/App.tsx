@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import Index from "./pages/Index";
 import { PromptTemplates } from "./pages/PromptTemplates";
+import { PromptBuilder } from "./pages/PromptBuilder";
 import PracticeQuiz from "./pages/PracticeQuiz";
 import FAQ from "./pages/FAQ";
 import NotFound from "./pages/NotFound";
@@ -22,6 +23,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/prompt-templates" element={<PromptTemplates />} />
+            <Route path="/prompt-builder" element={<PromptBuilder />} />
             <Route path="/practice/:quizId" element={<PracticeQuiz />} />
             <Route path="/faq" element={<FAQ />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
