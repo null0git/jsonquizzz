@@ -36,10 +36,18 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
   }, [leftItems, isAnswered]);
 
   const handleMatch = (leftItem: string, rightItem: string) => {
-    setUserMatches(prev => ({
-      ...prev,
-      [leftItem]: rightItem
-    }));
+    setUserMatches(prev => {
+      const updated = { ...prev };
+      // If another row already has this value, clear it (swap logic)
+      const existingKey = Object.keys(updated).find(
+        key => key !== leftItem && updated[key] === rightItem
+      );
+      if (existingKey) {
+        updated[existingKey] = '';
+      }
+      updated[leftItem] = rightItem;
+      return updated;
+    });
   };
 
   const allMatched = useMemo(() => {
