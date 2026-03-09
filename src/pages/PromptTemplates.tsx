@@ -1582,12 +1582,34 @@ function PromptTemplatesContent() {
             </CardContent>
           </Card>
 
+          {/* Prompt Builder CTA */}
+          <Card className="bg-primary/5 border-primary/30">
+            <CardContent className="flex flex-col sm:flex-row items-center gap-4 pt-6">
+              <div className="p-3 bg-primary/10 rounded-lg">
+                <Sparkles className="h-6 w-6 text-primary" />
+              </div>
+              <div className="flex-1 text-center sm:text-left">
+                <p className="font-medium">Want a fully customized prompt?</p>
+                <p className="text-sm text-muted-foreground">
+                  Use our interactive Prompt Builder to configure every detail — question types, Bloom's taxonomy, language, timer, and more.
+                </p>
+              </div>
+              <Button asChild>
+                <Link to="/prompt-builder">
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  Open Prompt Builder
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
           <Tabs defaultValue="basic" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="basic">Basic</TabsTrigger>
-              <TabsTrigger value="advanced">Advanced</TabsTrigger>
-              <TabsTrigger value="media">Media</TabsTrigger>
-              <TabsTrigger value="combined">Combined</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-5">
+              <TabsTrigger value="basic" className="text-xs sm:text-sm">Basic</TabsTrigger>
+              <TabsTrigger value="advanced" className="text-xs sm:text-sm">Advanced</TabsTrigger>
+              <TabsTrigger value="media" className="text-xs sm:text-sm">Media</TabsTrigger>
+              <TabsTrigger value="combined" className="text-xs sm:text-sm">Combined</TabsTrigger>
+              <TabsTrigger value="subjects" className="text-xs sm:text-sm">Subjects</TabsTrigger>
             </TabsList>
 
             <TabsContent value="basic" className="mt-6">
@@ -1643,6 +1665,20 @@ function PromptTemplatesContent() {
               </Card>
               <Accordion type="single" collapsible className="space-y-4">
                 {combinedTemplates.map(renderTemplateCard)}
+              </Accordion>
+            </TabsContent>
+
+            <TabsContent value="subjects" className="mt-6">
+              <Card className="mb-4">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg">Subject-Specific Templates</CardTitle>
+                  <CardDescription>
+                    Ready-made prompts for specific subjects — exam prep, math, science, languages, coding, medical, and more
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+              <Accordion type="single" collapsible className="space-y-4">
+                {subjectTemplates.map(renderTemplateCard)}
               </Accordion>
             </TabsContent>
           </Tabs>
