@@ -167,7 +167,6 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
                           <SelectItem 
                             key={rightItem} 
                             value={rightItem}
-                            disabled={getUsedRightItems.has(rightItem) && userMatches[leftItem] !== rightItem}
                           >
                             {rightItem}
                           </SelectItem>
