@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import Index from "./pages/Index";
 import { PromptTemplates } from "./pages/PromptTemplates";
+import { PromptBuilder } from "./pages/PromptBuilder";
 import PracticeQuiz from "./pages/PracticeQuiz";
 import FAQ from "./pages/FAQ";
 import NotFound from "./pages/NotFound";
