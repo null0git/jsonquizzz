@@ -10,9 +10,13 @@ import { Badge } from '@/components/ui/badge';
 import { Slider } from '@/components/ui/slider';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   Copy, CheckCircle2, ArrowLeft, Sparkles, Wand2, BookOpen, GraduationCap,
-  Settings2, Layers, Timer, Eye, Shuffle, Brain, Target, Zap
+  Settings2, Layers, Timer, Eye, Shuffle, Brain, Target, Zap, ChevronDown,
+  Palette, Globe, FileText, Users, AlertTriangle, BarChart3, Lightbulb,
+  MessageSquare, ImageIcon, Hash, ListOrdered, Puzzle, Pen
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
@@ -24,24 +28,25 @@ interface QuestionTypeConfig {
   label: string;
   count: number;
   enabled: boolean;
+  icon: React.ElementType;
 }
 
 const ALL_QUESTION_TYPES: QuestionTypeConfig[] = [
-  { type: 'multiple_choice_single', label: 'Multiple Choice', count: 5, enabled: true },
-  { type: 'multiple_choice_multiple', label: 'Multiple Select', count: 3, enabled: false },
-  { type: 'true_false', label: 'True/False', count: 5, enabled: true },
-  { type: 'numeric', label: 'Numeric', count: 3, enabled: false },
-  { type: 'short_answer', label: 'Short Answer', count: 3, enabled: false },
-  { type: 'matching', label: 'Matching', count: 2, enabled: false },
-  { type: 'fill_in_blank', label: 'Fill-in-the-Blank', count: 3, enabled: false },
-  { type: 'word_bank', label: 'Word Bank', count: 3, enabled: false },
-  { type: 'ordering', label: 'Ordering', count: 2, enabled: false },
-  { type: 'error_identification', label: 'Error Identification', count: 3, enabled: false },
-  { type: 'reading_comprehension', label: 'Reading Comprehension', count: 1, enabled: false },
-  { type: 'highlight_word', label: 'Highlight Words', count: 3, enabled: false },
-  { type: 'crossword', label: 'Crossword Puzzle', count: 1, enabled: false },
-  { type: 'multi_part', label: 'Multi-Part', count: 2, enabled: false },
-  { type: 'multiple_choice_image', label: 'Image Choice', count: 2, enabled: false },
+  { type: 'multiple_choice_single', label: 'Multiple Choice', count: 5, enabled: true, icon: ListOrdered },
+  { type: 'multiple_choice_multiple', label: 'Multiple Select', count: 3, enabled: false, icon: CheckCircle2 },
+  { type: 'true_false', label: 'True/False', count: 5, enabled: true, icon: AlertTriangle },
+  { type: 'numeric', label: 'Numeric', count: 3, enabled: false, icon: Hash },
+  { type: 'short_answer', label: 'Short Answer', count: 3, enabled: false, icon: Pen },
+  { type: 'matching', label: 'Matching', count: 2, enabled: false, icon: Puzzle },
+  { type: 'fill_in_blank', label: 'Fill-in-the-Blank', count: 3, enabled: false, icon: MessageSquare },
+  { type: 'word_bank', label: 'Word Bank', count: 3, enabled: false, icon: BookOpen },
+  { type: 'ordering', label: 'Ordering', count: 2, enabled: false, icon: ListOrdered },
+  { type: 'error_identification', label: 'Error Identification', count: 3, enabled: false, icon: AlertTriangle },
+  { type: 'reading_comprehension', label: 'Reading Comprehension', count: 1, enabled: false, icon: FileText },
+  { type: 'highlight_word', label: 'Highlight Words', count: 3, enabled: false, icon: Lightbulb },
+  { type: 'crossword', label: 'Crossword Puzzle', count: 1, enabled: false, icon: Puzzle },
+  { type: 'multi_part', label: 'Multi-Part', count: 2, enabled: false, icon: Layers },
+  { type: 'multiple_choice_image', label: 'Image Choice', count: 2, enabled: false, icon: ImageIcon },
 ];
 
 const SUBJECTS = [
@@ -59,22 +64,57 @@ const GRADE_LEVELS = [
 ];
 
 const BLOOM_LEVELS = [
-  { value: 'remember', label: 'Remember', desc: 'Recall facts and basic concepts' },
-  { value: 'understand', label: 'Understand', desc: 'Explain ideas or concepts' },
-  { value: 'apply', label: 'Apply', desc: 'Use information in new situations' },
-  { value: 'analyze', label: 'Analyze', desc: 'Draw connections among ideas' },
-  { value: 'evaluate', label: 'Evaluate', desc: 'Justify a stand or decision' },
-  { value: 'create', label: 'Create', desc: 'Produce new or original work' },
+  { value: 'remember', label: 'Remember', desc: 'Recall facts and basic concepts', color: 'bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-400' },
+  { value: 'understand', label: 'Understand', desc: 'Explain ideas or concepts', color: 'bg-orange-500/10 border-orange-500/30 text-orange-700 dark:text-orange-400' },
+  { value: 'apply', label: 'Apply', desc: 'Use information in new situations', color: 'bg-yellow-500/10 border-yellow-500/30 text-yellow-700 dark:text-yellow-400' },
+  { value: 'analyze', label: 'Analyze', desc: 'Draw connections among ideas', color: 'bg-green-500/10 border-green-500/30 text-green-700 dark:text-green-400' },
+  { value: 'evaluate', label: 'Evaluate', desc: 'Justify a stand or decision', color: 'bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-400' },
+  { value: 'create', label: 'Create', desc: 'Produce new or original work', color: 'bg-purple-500/10 border-purple-500/30 text-purple-700 dark:text-purple-400' },
 ];
 
 const LANGUAGES = [
   'English', 'Spanish', 'French', 'German', 'Portuguese', 'Italian',
   'Arabic', 'Chinese', 'Japanese', 'Korean', 'Hindi', 'Turkish',
-  'Russian', 'Dutch', 'Swedish', 'Amharic', 'Swahili'
+  'Russian', 'Dutch', 'Swedish', 'Amharic', 'Swahili', 'Thai',
+  'Vietnamese', 'Indonesian', 'Malay', 'Polish', 'Czech', 'Romanian',
+  'Greek', 'Hebrew', 'Urdu', 'Bengali', 'Tamil', 'Telugu'
 ];
+
+const TONES = [
+  { value: 'academic', label: 'Academic', desc: 'Formal, scholarly language' },
+  { value: 'conversational', label: 'Conversational', desc: 'Friendly, approachable' },
+  { value: 'clinical', label: 'Clinical', desc: 'Precise, medical/scientific' },
+  { value: 'playful', label: 'Playful', desc: 'Fun, engaging for younger students' },
+  { value: 'professional', label: 'Professional', desc: 'Business-like, certification-ready' },
+  { value: 'socratic', label: 'Socratic', desc: 'Thought-provoking, inquiry-based' },
+];
+
+const QUESTION_STYLES = [
+  { value: 'scenario', label: 'Scenario-Based', desc: 'Real-world situations and case studies' },
+  { value: 'conceptual', label: 'Conceptual', desc: 'Theory and understanding focused' },
+  { value: 'computational', label: 'Computational', desc: 'Math and calculation focused' },
+  { value: 'analytical', label: 'Analytical', desc: 'Data interpretation and analysis' },
+  { value: 'recall', label: 'Fact Recall', desc: 'Direct knowledge testing' },
+  { value: 'application', label: 'Applied', desc: 'Practical application of knowledge' },
+];
+
+const DISTRACTOR_STRATEGIES = [
+  { value: 'common_misconceptions', label: 'Common Misconceptions', desc: 'Based on typical student errors' },
+  { value: 'plausible', label: 'Plausible Alternatives', desc: 'Realistic but incorrect options' },
+  { value: 'graduated', label: 'Graduated Difficulty', desc: 'Some obviously wrong, some tricky' },
+  { value: 'related_concepts', label: 'Related Concepts', desc: 'From nearby topics to test precision' },
+];
+
+interface QuickPreset {
+  name: string;
+  desc: string;
+  icon: React.ElementType;
+  apply: () => void;
+}
 
 function PromptBuilderContent() {
   const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState('content');
   
   // Basic settings
   const [subject, setSubject] = useState('');
@@ -87,7 +127,39 @@ function PromptBuilderContent() {
   // Question types
   const [questionTypes, setQuestionTypes] = useState<QuestionTypeConfig[]>(ALL_QUESTION_TYPES);
   
-  // Advanced settings
+  // New: Tone & Style
+  const [tone, setTone] = useState('academic');
+  const [questionStyles, setQuestionStyles] = useState<string[]>(['conceptual']);
+  const [distractorStrategy, setDistractorStrategy] = useState('common_misconceptions');
+  const [mcqOptionsCount, setMcqOptionsCount] = useState(4);
+  const [includeMediaRefs, setIncludeMediaRefs] = useState(false);
+  const [scenarioLength, setScenarioLength] = useState<'short' | 'medium' | 'long'>('medium');
+  
+  // New: Context & Source
+  const [sourceContext, setSourceContext] = useState('');
+  const [textbookRef, setTextbookRef] = useState('');
+  const [curriculumStandard, setCurriculumStandard] = useState('');
+  
+  // New: Answer Preferences
+  const [answerLength, setAnswerLength] = useState<'brief' | 'detailed'>('detailed');
+  const [explanationStyle, setExplanationStyle] = useState<'step_by_step' | 'summary' | 'comparative'>('step_by_step');
+  const [includeCommonMistakes, setIncludeCommonMistakes] = useState(true);
+  const [includeReferences, setIncludeReferences] = useState(false);
+  const [includeFormulas, setIncludeFormulas] = useState(false);
+  
+  // New: Accessibility & Inclusivity
+  const [avoidCulturalBias, setAvoidCulturalBias] = useState(true);
+  const [genderNeutral, setGenderNeutral] = useState(true);
+  const [readabilityLevel, setReadabilityLevel] = useState<'simple' | 'standard' | 'advanced'>('standard');
+  const [avoidNegativeQuestions, setAvoidNegativeQuestions] = useState(false);
+  
+  // New: Assessment Config
+  const [passingScore, setPassingScore] = useState([70]);
+  const [questionDistribution, setQuestionDistribution] = useState<'equal' | 'weighted_harder' | 'weighted_easier'>('equal');
+  const [includeReviewSection, setIncludeReviewSection] = useState(false);
+  const [numberOfSections, setNumberOfSections] = useState<'auto' | 'single' | 'by_topic'>('auto');
+  
+  // Existing advanced settings
   const [quizMode, setQuizMode] = useState<'practice' | 'test'>('practice');
   const [timerEnabled, setTimerEnabled] = useState(false);
   const [timerMinutes, setTimerMinutes] = useState(30);
@@ -121,18 +193,143 @@ function PromptBuilderContent() {
     );
   };
 
+  const toggleQuestionStyle = (style: string) => {
+    setQuestionStyles(prev =>
+      prev.includes(style) ? prev.filter(s => s !== style) : [...prev, style]
+    );
+  };
+
   const enabledTypes = useMemo(() => questionTypes.filter(qt => qt.enabled), [questionTypes]);
   const totalQuestions = useMemo(() => enabledTypes.reduce((sum, qt) => sum + qt.count, 0), [enabledTypes]);
 
   const topic = subject === 'Custom Topic' ? customTopic : subject;
+
+  // Quick presets
+  const presets: QuickPreset[] = [
+    {
+      name: 'Quick Review',
+      desc: '10 quick recall questions',
+      icon: Zap,
+      apply: () => {
+        setQuestionTypes(ALL_QUESTION_TYPES.map(qt => ({
+          ...qt,
+          enabled: ['multiple_choice_single', 'true_false'].includes(qt.type),
+          count: qt.type === 'multiple_choice_single' ? 5 : qt.type === 'true_false' ? 5 : qt.count
+        })));
+        setDifficulty('easy');
+        setQuizMode('practice');
+        setShowHints(true);
+        setInstantFeedback(true);
+        setBloomLevels(['remember', 'understand']);
+        setTone('conversational');
+      }
+    },
+    {
+      name: 'Deep Assessment',
+      desc: 'Comprehensive exam with varied types',
+      icon: GraduationCap,
+      apply: () => {
+        setQuestionTypes(ALL_QUESTION_TYPES.map(qt => ({
+          ...qt,
+          enabled: ['multiple_choice_single', 'multiple_choice_multiple', 'short_answer', 'matching', 'fill_in_blank', 'ordering', 'multi_part'].includes(qt.type),
+          count: qt.type === 'multi_part' ? 2 : qt.type === 'matching' ? 2 : 3
+        })));
+        setDifficulty('hard');
+        setQuizMode('test');
+        setShowHints(false);
+        setInstantFeedback(false);
+        setTimerEnabled(true);
+        setTimerMinutes(60);
+        setBloomLevels(['apply', 'analyze', 'evaluate', 'create']);
+        setTone('academic');
+        setQuestionStyles(['scenario', 'analytical']);
+      }
+    },
+    {
+      name: 'Vocabulary Builder',
+      desc: 'Language-focused with word exercises',
+      icon: BookOpen,
+      apply: () => {
+        setQuestionTypes(ALL_QUESTION_TYPES.map(qt => ({
+          ...qt,
+          enabled: ['fill_in_blank', 'word_bank', 'matching', 'error_identification', 'highlight_word'].includes(qt.type),
+          count: 3
+        })));
+        setDifficulty('medium');
+        setQuizMode('practice');
+        setShowHints(true);
+        setInstantFeedback(true);
+        setBloomLevels(['remember', 'understand', 'apply']);
+        setTone('conversational');
+      }
+    },
+    {
+      name: 'Interactive Fun',
+      desc: 'Crosswords, ordering, and games',
+      icon: Puzzle,
+      apply: () => {
+        setQuestionTypes(ALL_QUESTION_TYPES.map(qt => ({
+          ...qt,
+          enabled: ['crossword', 'ordering', 'matching', 'highlight_word', 'multiple_choice_image'].includes(qt.type),
+          count: qt.type === 'crossword' ? 1 : 3
+        })));
+        setDifficulty('easy');
+        setQuizMode('practice');
+        setShowHints(true);
+        setInstantFeedback(true);
+        setTone('playful');
+        setBloomLevels(['remember', 'understand', 'apply']);
+      }
+    },
+    {
+      name: 'Exam Simulator',
+      desc: 'Timed test with no hints',
+      icon: Timer,
+      apply: () => {
+        setQuestionTypes(ALL_QUESTION_TYPES.map(qt => ({
+          ...qt,
+          enabled: ['multiple_choice_single', 'multiple_choice_multiple', 'true_false', 'numeric', 'short_answer'].includes(qt.type),
+          count: qt.type === 'multiple_choice_single' ? 10 : 5
+        })));
+        setDifficulty('hard');
+        setQuizMode('test');
+        setShowHints(false);
+        setInstantFeedback(false);
+        setTimerEnabled(true);
+        setTimerMinutes(45);
+        setBloomLevels(['apply', 'analyze', 'evaluate']);
+        setTone('professional');
+        setShuffleQuestions(true);
+        setShuffleOptions(true);
+      }
+    },
+    {
+      name: 'Reading & Analysis',
+      desc: 'Passage-based comprehension',
+      icon: FileText,
+      apply: () => {
+        setQuestionTypes(ALL_QUESTION_TYPES.map(qt => ({
+          ...qt,
+          enabled: ['reading_comprehension', 'short_answer', 'highlight_word', 'error_identification'].includes(qt.type),
+          count: qt.type === 'reading_comprehension' ? 2 : 3
+        })));
+        setDifficulty('medium');
+        setQuizMode('practice');
+        setBloomLevels(['understand', 'analyze', 'evaluate']);
+        setTone('academic');
+        setQuestionStyles(['analytical', 'conceptual']);
+        setScenarioLength('long');
+      }
+    },
+  ];
 
   const generatedPrompt = useMemo(() => {
     if (!topic) return '';
 
     const sectionInstructions = enabledTypes.map(qt => {
       const formatMap: Record<string, string> = {
-        'multiple_choice_single': `- **${qt.label}** (${qt.count} questions): type "multiple_choice_single". Fields: options (array of 4 strings), correctAnswer (string matching one option), optionFeedback (object mapping wrong options to explanations)`,
-        'multiple_choice_multiple': `- **${qt.label}** (${qt.count} questions): type "multiple_choice_multiple". Fields: options (array of 4+ strings), correctAnswers (array of correct strings), optionFeedback`,
+        'multiple_choice_single': `- **${qt.label}** (${qt.count} questions): type "multiple_choice_single". Fields: options (array of ${mcqOptionsCount} strings), correctAnswer (string matching one option)${includeOptionFeedback ? ', optionFeedback (object mapping wrong options to explanations)' : ''}`,
+        'multiple_choice_multiple': `- **${qt.label}** (${qt.count} questions): type "multiple_choice_multiple". Fields: options (array of ${mcqOptionsCount}+ strings), correctAnswers (array of correct strings)${includeOptionFeedback ? ', optionFeedback' : ''}`,
         'true_false': `- **${qt.label}** (${qt.count} questions): type "true_false". Fields: correctAnswer (boolean true/false)`,
         'numeric': `- **${qt.label}** (${qt.count} questions): type "numeric". Fields: correctAnswer (number), tolerance (number for acceptable range ±)`,
         'short_answer': `- **${qt.label}** (${qt.count} questions): type "short_answer". Fields: correctAnswers (array of acceptable strings), caseSensitive (boolean, usually false)`,
@@ -141,7 +338,7 @@ function PromptBuilderContent() {
         'word_bank': `- **${qt.label}** (${qt.count} questions): type "word_bank". Use _____ in question text. Fields: blanks (array of {correctAnswer: string}), wordBank (array of all words including distractors)`,
         'ordering': `- **${qt.label}** (${qt.count} questions): type "ordering". Fields: items (shuffled array), correctOrder (correctly ordered array)`,
         'error_identification': `- **${qt.label}** (${qt.count} questions): type "error_identification". Fields: sentence (string with error), errorWord (the wrong word), correction (the right word)`,
-        'reading_comprehension': `- **${qt.label}** (${qt.count} questions): type "reading_comprehension". Fields: passage (text), subQuestions (array of {id, question, options, correctAnswer, explanation, points})`,
+        'reading_comprehension': `- **${qt.label}** (${qt.count} questions): type "reading_comprehension". Fields: passage (${scenarioLength === 'short' ? '100-200' : scenarioLength === 'long' ? '400-600' : '200-400'} word text), subQuestions (array of {id, question, options, correctAnswer, explanation, points})`,
         'highlight_word': `- **${qt.label}** (${qt.count} questions): type "highlight_word". Fields: sentence (full text), words (array of individual words), correctWords (words to select)`,
         'crossword': `- **${qt.label}** (${qt.count} questions): type "crossword". Fields: gridSize (number), clues (array of {id, clue, answer, direction: "across"|"down", startRow, startCol}). Ensure words intersect properly on the grid.`,
         'multi_part': `- **${qt.label}** (${qt.count} questions): type "multi_part". Fields: subQuestions (array of {id, question, options, correctAnswer, explanation, points})`,
@@ -153,6 +350,13 @@ function PromptBuilderContent() {
     const bloomDesc = bloomLevels.length > 0
       ? `\n**Bloom's Taxonomy Levels**: ${bloomLevels.map(l => BLOOM_LEVELS.find(b => b.value === l)?.label).join(', ')}`
       : '';
+
+    const toneDesc = TONES.find(t => t.value === tone);
+    const styleDesc = questionStyles.length > 0
+      ? `\n**Question Styles**: ${questionStyles.map(s => QUESTION_STYLES.find(qs => qs.value === s)?.label).join(', ')}`
+      : '';
+
+    const distractorDesc = DISTRACTOR_STRATEGIES.find(d => d.value === distractorStrategy);
 
     const timerConfig = timerEnabled
       ? `\n\nInclude timer configuration:
@@ -178,6 +382,18 @@ function PromptBuilderContent() {
       ? `\n**Learning Objectives**:\n${learningObjectives}`
       : '';
 
+    const contextSection = sourceContext
+      ? `\n**Source Material/Context**:\n${sourceContext}`
+      : '';
+
+    const textbookSection = textbookRef
+      ? `\n**Textbook/Reference**: ${textbookRef}`
+      : '';
+
+    const curriculumSection = curriculumStandard
+      ? `\n**Curriculum Standard**: ${curriculumStandard}`
+      : '';
+
     const additionalSection = additionalInstructions
       ? `\n**Additional Instructions**:\n${additionalInstructions}`
       : '';
@@ -186,14 +402,39 @@ function PromptBuilderContent() {
       ? `\n**IMPORTANT**: Generate ALL question text, options, hints, and explanations in **${language}**. Only the JSON keys must remain in English.`
       : '';
 
+    const accessibilityRules: string[] = [];
+    if (avoidCulturalBias) accessibilityRules.push('Avoid culturally biased references or assumptions');
+    if (genderNeutral) accessibilityRules.push('Use gender-neutral language throughout');
+    if (avoidNegativeQuestions) accessibilityRules.push('Avoid negative phrasing (e.g., "Which is NOT...")');
+    if (readabilityLevel === 'simple') accessibilityRules.push('Use simple vocabulary and short sentences for accessibility');
+    if (readabilityLevel === 'advanced') accessibilityRules.push('Use advanced vocabulary appropriate for expert-level learners');
+
+    const accessibilitySection = accessibilityRules.length > 0
+      ? `\n\n## Accessibility & Inclusivity\n${accessibilityRules.map((r, i) => `${i + 1}. ${r}`).join('\n')}`
+      : '';
+
+    const distributionNote = questionDistribution === 'weighted_harder'
+      ? '\n- Weight question distribution: more hard questions than easy ones'
+      : questionDistribution === 'weighted_easier'
+      ? '\n- Weight question distribution: more easy questions, gradually increasing difficulty'
+      : '';
+
+    const explanationNote = explanationStyle === 'step_by_step'
+      ? 'Explanations should be step-by-step, walking through the reasoning.'
+      : explanationStyle === 'comparative'
+      ? 'Explanations should compare the correct answer with common wrong answers.'
+      : 'Explanations should be concise summaries of why the answer is correct.';
+
     return `Generate a complete JSON quiz for the JsonQuizzz platform.
 
 **Subject**: ${topic}${specificTopics ? `\n**Specific Topics/Chapters**: ${specificTopics}` : ''}
 **Grade Level**: ${gradeLevel || 'General'}
 **Difficulty**: ${difficulty}
-**Language**: ${language}${langNote}${bloomDesc}${objectivesSection}
+**Language**: ${language}${langNote}
+**Tone**: ${toneDesc?.label} — ${toneDesc?.desc}${bloomDesc}${styleDesc}${objectivesSection}${contextSection}${textbookSection}${curriculumSection}
 **Total Questions**: ${totalQuestions} across ${enabledTypes.length} section(s)
 **Points per Question**: ${pointsPerQuestion[0]}
+**Distractor Strategy**: ${distractorDesc?.label} — ${distractorDesc?.desc}${distributionNote}
 
 ## Question Types & Formats
 
@@ -208,7 +449,8 @@ ${sectionInstructions}
 ${includeOptionFeedback ? '3. For MCQ types, include optionFeedback explaining why wrong answers are incorrect\n' : ''}4. Make questions progressively harder within each section
 5. Ensure all correct answers are unambiguous and factually accurate
 6. Use real-world examples and scenarios when possible
-7. For matching/ordering, include enough items to be challenging but fair${additionalSection}
+7. For matching/ordering, include enough items to be challenging but fair
+8. ${explanationNote}${includeCommonMistakes ? '\n9. In explanations, mention common mistakes students make' : ''}${includeReferences ? '\n10. Include source references or page numbers in explanations where applicable' : ''}${includeFormulas ? '\n11. Include relevant formulas or equations in hints where applicable' : ''}${includeMediaRefs ? '\n12. Include imageUrl placeholders (use descriptive URLs like "https://example.com/diagram-of-[topic].png") for visual questions' : ''}${additionalSection}${accessibilitySection}
 
 ## Output JSON Structure
 
@@ -233,12 +475,63 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
   }, [topic, specificTopics, gradeLevel, difficulty, language, enabledTypes, totalQuestions,
       quizMode, timerEnabled, timerMinutes, showHints, instantFeedback, partialCredit,
       shuffleQuestions, shuffleOptions, includeExplanations, includeOptionFeedback,
-      pointsPerQuestion, bloomLevels, learningObjectives, additionalInstructions]);
+      pointsPerQuestion, bloomLevels, learningObjectives, additionalInstructions,
+      tone, questionStyles, distractorStrategy, mcqOptionsCount, includeMediaRefs,
+      scenarioLength, sourceContext, textbookRef, curriculumStandard, answerLength,
+      explanationStyle, includeCommonMistakes, includeReferences, includeFormulas,
+      avoidCulturalBias, genderNeutral, readabilityLevel, avoidNegativeQuestions,
+      questionDistribution]);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(generatedPrompt);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleReset = () => {
+    setSubject('');
+    setCustomTopic('');
+    setSpecificTopics('');
+    setGradeLevel('');
+    setDifficulty('medium');
+    setLanguage('English');
+    setQuestionTypes(ALL_QUESTION_TYPES);
+    setTone('academic');
+    setQuestionStyles(['conceptual']);
+    setDistractorStrategy('common_misconceptions');
+    setMcqOptionsCount(4);
+    setIncludeMediaRefs(false);
+    setScenarioLength('medium');
+    setSourceContext('');
+    setTextbookRef('');
+    setCurriculumStandard('');
+    setAnswerLength('detailed');
+    setExplanationStyle('step_by_step');
+    setIncludeCommonMistakes(true);
+    setIncludeReferences(false);
+    setIncludeFormulas(false);
+    setAvoidCulturalBias(true);
+    setGenderNeutral(true);
+    setReadabilityLevel('standard');
+    setAvoidNegativeQuestions(false);
+    setPassingScore([70]);
+    setQuestionDistribution('equal');
+    setIncludeReviewSection(false);
+    setNumberOfSections('auto');
+    setQuizMode('practice');
+    setTimerEnabled(false);
+    setTimerMinutes(30);
+    setShuffleQuestions(false);
+    setShuffleOptions(false);
+    setShowHints(true);
+    setInstantFeedback(true);
+    setPartialCredit(true);
+    setBloomLevels(['remember', 'understand', 'apply']);
+    setIncludeExplanations(true);
+    setIncludeOptionFeedback(true);
+    setPointsPerQuestion([10]);
+    setLearningObjectives('');
+    setAdditionalInstructions('');
   };
 
   return (
@@ -251,7 +544,7 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
       <div className="min-h-screen bg-background">
         {/* Header */}
         <div className="border-b bg-card sticky top-0 z-50">
-          <div className="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+          <div className="max-w-6xl mx-auto px-4 py-3 sm:py-4">
             <div className="flex items-center justify-between mb-2">
               <Button variant="ghost" size="sm" asChild>
                 <Link to="/prompt-templates">
@@ -259,7 +552,12 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
                   Templates
                 </Link>
               </Button>
-              <DarkModeToggle />
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={handleReset}>
+                  Reset All
+                </Button>
+                <DarkModeToggle />
+              </div>
             </div>
             <div className="flex items-center gap-3">
               <div className="p-2 bg-primary/10 rounded-lg">
@@ -271,274 +569,593 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
                   Build custom AI prompts step-by-step
                 </p>
               </div>
+              <Badge variant="secondary" className="ml-auto text-xs">
+                {totalQuestions} questions
+              </Badge>
             </div>
           </div>
         </div>
 
-        <div className="max-w-5xl mx-auto px-4 py-4 sm:py-6">
+        <div className="max-w-6xl mx-auto px-4 py-4 sm:py-6">
+          {/* Quick Presets */}
+          <div className="mb-6">
+            <h2 className="text-sm font-semibold mb-3 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary" />
+              Quick Presets
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+              {presets.map(preset => (
+                <button
+                  key={preset.name}
+                  onClick={preset.apply}
+                  className="p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors text-left group"
+                >
+                  <preset.icon className="h-4 w-4 text-primary mb-1.5 group-hover:scale-110 transition-transform" />
+                  <p className="text-xs font-medium">{preset.name}</p>
+                  <p className="text-[10px] text-muted-foreground">{preset.desc}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="grid lg:grid-cols-[1fr,1fr] gap-6">
             {/* Left: Configuration */}
             <div className="space-y-4 sm:space-y-6">
-              {/* Step 1: Subject */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-primary" />
-                    1. Subject & Topic
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="space-y-2">
-                    <Label>Subject Area</Label>
-                    <Select value={subject} onValueChange={setSubject}>
-                      <SelectTrigger><SelectValue placeholder="Choose a subject..." /></SelectTrigger>
-                      <SelectContent>
-                        {SUBJECTS.map(s => (
-                          <SelectItem key={s} value={s}>{s}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  {subject === 'Custom Topic' && (
-                    <div className="space-y-2">
-                      <Label>Custom Topic</Label>
-                      <Input
-                        placeholder="e.g., Organic Chemistry Reactions"
-                        value={customTopic}
-                        onChange={e => setCustomTopic(e.target.value)}
-                      />
-                    </div>
-                  )}
-                  <div className="space-y-2">
-                    <Label>Specific Topics / Chapters (optional)</Label>
-                    <Input
-                      placeholder="e.g., Chapter 5: Photosynthesis, Cell Division"
-                      value={specificTopics}
-                      onChange={e => setSpecificTopics(e.target.value)}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-2">
-                      <Label>Grade Level</Label>
-                      <Select value={gradeLevel} onValueChange={setGradeLevel}>
-                        <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
-                        <SelectContent>
-                          {GRADE_LEVELS.map(g => (
-                            <SelectItem key={g} value={g}>{g}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Difficulty</Label>
-                      <Select value={difficulty} onValueChange={setDifficulty}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="easy">Easy</SelectItem>
-                          <SelectItem value="medium">Medium</SelectItem>
-                          <SelectItem value="hard">Hard</SelectItem>
-                          <SelectItem value="mixed">Mixed (Progressive)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Language</Label>
-                    <Select value={language} onValueChange={setLanguage}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {LANGUAGES.map(l => (
-                          <SelectItem key={l} value={l}>{l}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </CardContent>
-              </Card>
+              <Tabs value={activeTab} onValueChange={setActiveTab}>
+                <TabsList className="w-full grid grid-cols-4">
+                  <TabsTrigger value="content" className="text-xs">Content</TabsTrigger>
+                  <TabsTrigger value="style" className="text-xs">Style</TabsTrigger>
+                  <TabsTrigger value="settings" className="text-xs">Settings</TabsTrigger>
+                  <TabsTrigger value="advanced" className="text-xs">Advanced</TabsTrigger>
+                </TabsList>
 
-              {/* Step 2: Question Types */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-primary" />
-                    2. Question Types
-                    <Badge variant="secondary" className="ml-auto">{totalQuestions} total</Badge>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    {questionTypes.map(qt => (
-                      <div key={qt.type} className="flex items-center gap-3 py-1.5">
-                        <Checkbox
-                          checked={qt.enabled}
-                          onCheckedChange={() => toggleQuestionType(qt.type)}
-                        />
-                        <span className={`flex-1 text-sm ${qt.enabled ? '' : 'text-muted-foreground'}`}>
-                          {qt.label}
-                        </span>
-                        {qt.enabled && (
+                {/* TAB: Content */}
+                <TabsContent value="content" className="space-y-4">
+                  {/* Subject & Topic */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <BookOpen className="h-4 w-4 text-primary" />
+                        Subject & Topic
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="space-y-2">
+                        <Label>Subject Area</Label>
+                        <Select value={subject} onValueChange={setSubject}>
+                          <SelectTrigger><SelectValue placeholder="Choose a subject..." /></SelectTrigger>
+                          <SelectContent>
+                            {SUBJECTS.map(s => (
+                              <SelectItem key={s} value={s}>{s}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {subject === 'Custom Topic' && (
+                        <div className="space-y-2">
+                          <Label>Custom Topic</Label>
                           <Input
-                            type="number"
-                            min={1}
-                            max={50}
-                            value={qt.count}
-                            onChange={e => updateQuestionCount(qt.type, parseInt(e.target.value) || 1)}
-                            className="w-16 h-8 text-center text-sm"
+                            placeholder="e.g., Organic Chemistry Reactions"
+                            value={customTopic}
+                            onChange={e => setCustomTopic(e.target.value)}
                           />
+                        </div>
+                      )}
+                      <div className="space-y-2">
+                        <Label>Specific Topics / Chapters (optional)</Label>
+                        <Input
+                          placeholder="e.g., Chapter 5: Photosynthesis, Cell Division"
+                          value={specificTopics}
+                          onChange={e => setSpecificTopics(e.target.value)}
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-2">
+                          <Label>Grade Level</Label>
+                          <Select value={gradeLevel} onValueChange={setGradeLevel}>
+                            <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
+                            <SelectContent>
+                              {GRADE_LEVELS.map(g => (
+                                <SelectItem key={g} value={g}>{g}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Difficulty</Label>
+                          <Select value={difficulty} onValueChange={setDifficulty}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="easy">Easy</SelectItem>
+                              <SelectItem value="medium">Medium</SelectItem>
+                              <SelectItem value="hard">Hard</SelectItem>
+                              <SelectItem value="mixed">Mixed (Progressive)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Language</Label>
+                        <Select value={language} onValueChange={setLanguage}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {LANGUAGES.map(l => (
+                              <SelectItem key={l} value={l}>{l}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Question Types */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Layers className="h-4 w-4 text-primary" />
+                        Question Types
+                        <Badge variant="secondary" className="ml-auto">{totalQuestions} total</Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-1.5">
+                        {questionTypes.map(qt => (
+                          <div key={qt.type} className={`flex items-center gap-3 py-1.5 px-2 rounded-md transition-colors ${qt.enabled ? 'bg-accent/30' : ''}`}>
+                            <Checkbox
+                              checked={qt.enabled}
+                              onCheckedChange={() => toggleQuestionType(qt.type)}
+                            />
+                            <qt.icon className={`h-3.5 w-3.5 ${qt.enabled ? 'text-primary' : 'text-muted-foreground'}`} />
+                            <span className={`flex-1 text-sm ${qt.enabled ? '' : 'text-muted-foreground'}`}>
+                              {qt.label}
+                            </span>
+                            {qt.enabled && (
+                              <Input
+                                type="number"
+                                min={1}
+                                max={50}
+                                value={qt.count}
+                                onChange={e => updateQuestionCount(qt.type, parseInt(e.target.value) || 1)}
+                                className="w-16 h-8 text-center text-sm"
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      <Separator className="my-3" />
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setQuestionTypes(prev => prev.map(qt => ({ ...qt, enabled: true })))}>
+                          Select All
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setQuestionTypes(ALL_QUESTION_TYPES)}>
+                          Reset
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Source Context */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-primary" />
+                        Source Context (Optional)
+                      </CardTitle>
+                      <CardDescription className="text-xs">Provide source material for more targeted questions</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="space-y-2">
+                        <Label>Source Material / Notes</Label>
+                        <Textarea
+                          placeholder="Paste lecture notes, textbook excerpts, or key concepts you want the quiz to cover..."
+                          value={sourceContext}
+                          onChange={e => setSourceContext(e.target.value)}
+                          className="min-h-[80px]"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-2">
+                          <Label className="text-xs">Textbook / Reference</Label>
+                          <Input
+                            placeholder="e.g., Campbell Biology Ch.10"
+                            value={textbookRef}
+                            onChange={e => setTextbookRef(e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-xs">Curriculum Standard</Label>
+                          <Input
+                            placeholder="e.g., NGSS HS-LS1-2"
+                            value={curriculumStandard}
+                            onChange={e => setCurriculumStandard(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* TAB: Style */}
+                <TabsContent value="style" className="space-y-4">
+                  {/* Tone */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Palette className="h-4 w-4 text-primary" />
+                        Tone & Voice
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {TONES.map(t => (
+                          <button
+                            key={t.value}
+                            onClick={() => setTone(t.value)}
+                            className={`p-2.5 rounded-lg border text-left transition-all text-xs ${
+                              tone === t.value
+                                ? 'bg-primary/10 border-primary text-primary ring-1 ring-primary/20'
+                                : 'bg-card border-border text-muted-foreground hover:bg-accent/50'
+                            }`}
+                          >
+                            <p className="font-medium">{t.label}</p>
+                            <p className="text-[10px] opacity-70 mt-0.5">{t.desc}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Question Styles */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <MessageSquare className="h-4 w-4 text-primary" />
+                        Question Styles
+                      </CardTitle>
+                      <CardDescription className="text-xs">Select one or more question approaches</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {QUESTION_STYLES.map(s => (
+                          <button
+                            key={s.value}
+                            onClick={() => toggleQuestionStyle(s.value)}
+                            className={`p-2.5 rounded-lg border text-left transition-all text-xs ${
+                              questionStyles.includes(s.value)
+                                ? 'bg-primary/10 border-primary text-primary ring-1 ring-primary/20'
+                                : 'bg-card border-border text-muted-foreground hover:bg-accent/50'
+                            }`}
+                          >
+                            <p className="font-medium">{s.label}</p>
+                            <p className="text-[10px] opacity-70 mt-0.5">{s.desc}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Distractor Strategy */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Target className="h-4 w-4 text-primary" />
+                        Wrong Answer Strategy
+                      </CardTitle>
+                      <CardDescription className="text-xs">How should incorrect options be crafted?</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 gap-2">
+                        {DISTRACTOR_STRATEGIES.map(d => (
+                          <button
+                            key={d.value}
+                            onClick={() => setDistractorStrategy(d.value)}
+                            className={`p-2.5 rounded-lg border text-left transition-all text-xs ${
+                              distractorStrategy === d.value
+                                ? 'bg-primary/10 border-primary text-primary ring-1 ring-primary/20'
+                                : 'bg-card border-border text-muted-foreground hover:bg-accent/50'
+                            }`}
+                          >
+                            <p className="font-medium">{d.label}</p>
+                            <p className="text-[10px] opacity-70 mt-0.5">{d.desc}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* MCQ & Passage Config */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Settings2 className="h-4 w-4 text-primary" />
+                        Format Options
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="space-y-2">
+                        <Label className="text-xs">MCQ Options Count</Label>
+                        <div className="flex items-center gap-3">
+                          {[3, 4, 5, 6].map(n => (
+                            <button
+                              key={n}
+                              onClick={() => setMcqOptionsCount(n)}
+                              className={`w-10 h-10 rounded-lg border font-medium text-sm transition-all ${
+                                mcqOptionsCount === n
+                                  ? 'bg-primary text-primary-foreground border-primary'
+                                  : 'bg-card border-border text-muted-foreground hover:bg-accent/50'
+                              }`}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs">Passage/Scenario Length</Label>
+                        <div className="flex gap-2">
+                          {(['short', 'medium', 'long'] as const).map(l => (
+                            <button
+                              key={l}
+                              onClick={() => setScenarioLength(l)}
+                              className={`px-4 py-2 rounded-lg border text-xs font-medium capitalize transition-all ${
+                                scenarioLength === l
+                                  ? 'bg-primary text-primary-foreground border-primary'
+                                  : 'bg-card border-border text-muted-foreground hover:bg-accent/50'
+                              }`}
+                            >
+                              {l}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <Label className="text-xs">Include Image/Media Placeholders</Label>
+                        <Switch checked={includeMediaRefs} onCheckedChange={setIncludeMediaRefs} />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* TAB: Settings */}
+                <TabsContent value="settings" className="space-y-4">
+                  {/* Bloom's Taxonomy */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Brain className="h-4 w-4 text-primary" />
+                        Bloom's Taxonomy
+                      </CardTitle>
+                      <CardDescription className="text-xs">Target cognitive complexity levels</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {BLOOM_LEVELS.map(level => (
+                          <button
+                            key={level.value}
+                            onClick={() => toggleBloom(level.value)}
+                            className={`p-2.5 rounded-lg border text-left transition-all text-xs ${
+                              bloomLevels.includes(level.value)
+                                ? `${level.color} ring-1 ring-current/20`
+                                : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
+                            }`}
+                          >
+                            <p className="font-medium">{level.label}</p>
+                            <p className="text-[10px] opacity-70">{level.desc}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Quiz Mode & Timer */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Settings2 className="h-4 w-4 text-primary" />
+                        Quiz Configuration
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Mode</Label>
+                          <Select value={quizMode} onValueChange={(v: 'practice' | 'test') => setQuizMode(v)}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="practice">Practice</SelectItem>
+                              <SelectItem value="test">Test</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Points/Question</Label>
+                          <div className="flex items-center gap-2">
+                            <Slider
+                              value={pointsPerQuestion}
+                              onValueChange={setPointsPerQuestion}
+                              min={1}
+                              max={50}
+                              step={1}
+                              className="flex-1"
+                            />
+                            <span className="text-sm font-mono w-8 text-center">{pointsPerQuestion[0]}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Timer className="h-4 w-4 text-muted-foreground" />
+                            <Label>Timer</Label>
+                          </div>
+                          <Switch checked={timerEnabled} onCheckedChange={setTimerEnabled} />
+                        </div>
+                        {timerEnabled && (
+                          <div className="flex items-center gap-2 pl-6">
+                            <Input
+                              type="number"
+                              min={1}
+                              max={180}
+                              value={timerMinutes}
+                              onChange={e => setTimerMinutes(parseInt(e.target.value) || 30)}
+                              className="w-20 h-8"
+                            />
+                            <span className="text-sm text-muted-foreground">minutes</span>
+                          </div>
                         )}
                       </div>
-                    ))}
-                  </div>
-                  <Separator className="my-3" />
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setQuestionTypes(prev => prev.map(qt => ({ ...qt, enabled: true })))}>
-                      Select All
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => setQuestionTypes(ALL_QUESTION_TYPES)}>
-                      Reset
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
 
-              {/* Step 3: Bloom's Taxonomy */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Brain className="h-4 w-4 text-primary" />
-                    3. Bloom's Taxonomy
-                  </CardTitle>
-                  <CardDescription className="text-xs">Target cognitive complexity levels</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {BLOOM_LEVELS.map(level => (
-                      <button
-                        key={level.value}
-                        onClick={() => toggleBloom(level.value)}
-                        className={`p-2 rounded-lg border text-left transition-colors text-xs ${
-                          bloomLevels.includes(level.value)
-                            ? 'bg-primary/10 border-primary text-primary'
-                            : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
-                        }`}
-                      >
-                        <p className="font-medium">{level.label}</p>
-                        <p className="text-[10px] opacity-70">{level.desc}</p>
-                      </button>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                      <Separator />
 
-              {/* Step 4: Quiz Settings */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Settings2 className="h-4 w-4 text-primary" />
-                    4. Quiz Settings
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Mode</Label>
-                      <Select value={quizMode} onValueChange={(v: 'practice' | 'test') => setQuizMode(v)}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="practice">Practice</SelectItem>
-                          <SelectItem value="test">Test</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Points/Question</Label>
-                      <div className="flex items-center gap-2">
-                        <Slider
-                          value={pointsPerQuestion}
-                          onValueChange={setPointsPerQuestion}
-                          min={1}
-                          max={50}
-                          step={1}
-                          className="flex-1"
+                      <div className="space-y-2">
+                        <Label className="text-xs">Question Distribution</Label>
+                        <Select value={questionDistribution} onValueChange={(v: typeof questionDistribution) => setQuestionDistribution(v)}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="equal">Equal difficulty spread</SelectItem>
+                            <SelectItem value="weighted_easier">Start easy, get harder</SelectItem>
+                            <SelectItem value="weighted_harder">Mostly challenging</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <Separator />
+
+                      <div className="grid grid-cols-2 gap-3">
+                        {[
+                          { label: 'Show Hints', state: showHints, setter: setShowHints },
+                          { label: 'Instant Feedback', state: instantFeedback, setter: setInstantFeedback },
+                          { label: 'Partial Credit', state: partialCredit, setter: setPartialCredit },
+                          { label: 'Shuffle Questions', state: shuffleQuestions, setter: setShuffleQuestions },
+                          { label: 'Shuffle Options', state: shuffleOptions, setter: setShuffleOptions },
+                          { label: 'Explanations', state: includeExplanations, setter: setIncludeExplanations },
+                          { label: 'Option Feedback', state: includeOptionFeedback, setter: setIncludeOptionFeedback },
+                        ].map(({ label, state, setter }) => (
+                          <div key={label} className="flex items-center justify-between">
+                            <Label className="text-xs">{label}</Label>
+                            <Switch checked={state} onCheckedChange={setter} />
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* TAB: Advanced */}
+                <TabsContent value="advanced" className="space-y-4">
+                  {/* Explanation Preferences */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Lightbulb className="h-4 w-4 text-primary" />
+                        Explanation Preferences
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="space-y-2">
+                        <Label className="text-xs">Explanation Style</Label>
+                        <Select value={explanationStyle} onValueChange={(v: typeof explanationStyle) => setExplanationStyle(v)}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="step_by_step">Step-by-Step Reasoning</SelectItem>
+                            <SelectItem value="summary">Concise Summary</SelectItem>
+                            <SelectItem value="comparative">Compare with Wrong Answers</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-xs">Include Common Mistakes</Label>
+                          <Switch checked={includeCommonMistakes} onCheckedChange={setIncludeCommonMistakes} />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Label className="text-xs">Include Source References</Label>
+                          <Switch checked={includeReferences} onCheckedChange={setIncludeReferences} />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Label className="text-xs">Include Formulas in Hints</Label>
+                          <Switch checked={includeFormulas} onCheckedChange={setIncludeFormulas} />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Accessibility & Inclusivity */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Users className="h-4 w-4 text-primary" />
+                        Accessibility & Inclusivity
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-xs">Avoid Cultural Bias</Label>
+                          <Switch checked={avoidCulturalBias} onCheckedChange={setAvoidCulturalBias} />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Label className="text-xs">Gender-Neutral Language</Label>
+                          <Switch checked={genderNeutral} onCheckedChange={setGenderNeutral} />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Label className="text-xs">Avoid Negative Phrasing</Label>
+                          <Switch checked={avoidNegativeQuestions} onCheckedChange={setAvoidNegativeQuestions} />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs">Readability Level</Label>
+                        <div className="flex gap-2">
+                          {(['simple', 'standard', 'advanced'] as const).map(l => (
+                            <button
+                              key={l}
+                              onClick={() => setReadabilityLevel(l)}
+                              className={`px-4 py-2 rounded-lg border text-xs font-medium capitalize transition-all flex-1 ${
+                                readabilityLevel === l
+                                  ? 'bg-primary text-primary-foreground border-primary'
+                                  : 'bg-card border-border text-muted-foreground hover:bg-accent/50'
+                              }`}
+                            >
+                              {l}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Learning Goals */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <GraduationCap className="h-4 w-4 text-primary" />
+                        Learning Goals (Optional)
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="space-y-2">
+                        <Label>Learning Objectives</Label>
+                        <Textarea
+                          placeholder="e.g., Students should be able to explain photosynthesis, identify plant cell structures..."
+                          value={learningObjectives}
+                          onChange={e => setLearningObjectives(e.target.value)}
+                          className="min-h-[60px]"
                         />
-                        <span className="text-sm font-mono w-8 text-center">{pointsPerQuestion[0]}</span>
                       </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Timer className="h-4 w-4 text-muted-foreground" />
-                        <Label>Timer</Label>
-                      </div>
-                      <Switch checked={timerEnabled} onCheckedChange={setTimerEnabled} />
-                    </div>
-                    {timerEnabled && (
-                      <div className="flex items-center gap-2 pl-6">
-                        <Input
-                          type="number"
-                          min={1}
-                          max={180}
-                          value={timerMinutes}
-                          onChange={e => setTimerMinutes(parseInt(e.target.value) || 30)}
-                          className="w-20 h-8"
+                      <div className="space-y-2">
+                        <Label>Additional Instructions</Label>
+                        <Textarea
+                          placeholder="e.g., Focus on real-world applications, include diagrams references, avoid overly technical jargon..."
+                          value={additionalInstructions}
+                          onChange={e => setAdditionalInstructions(e.target.value)}
+                          className="min-h-[60px]"
                         />
-                        <span className="text-sm text-muted-foreground">minutes</span>
                       </div>
-                    )}
-                  </div>
-
-                  <Separator />
-
-                  <div className="grid grid-cols-2 gap-3">
-                    {[
-                      { label: 'Show Hints', icon: Eye, state: showHints, setter: setShowHints },
-                      { label: 'Instant Feedback', icon: Zap, state: instantFeedback, setter: setInstantFeedback },
-                      { label: 'Partial Credit', icon: Target, state: partialCredit, setter: setPartialCredit },
-                      { label: 'Shuffle Questions', icon: Shuffle, state: shuffleQuestions, setter: setShuffleQuestions },
-                      { label: 'Shuffle Options', icon: Shuffle, state: shuffleOptions, setter: setShuffleOptions },
-                      { label: 'Explanations', icon: BookOpen, state: includeExplanations, setter: setIncludeExplanations },
-                      { label: 'Option Feedback', icon: Target, state: includeOptionFeedback, setter: setIncludeOptionFeedback },
-                    ].map(({ label, state, setter }) => (
-                      <div key={label} className="flex items-center justify-between">
-                        <Label className="text-xs">{label}</Label>
-                        <Switch checked={state} onCheckedChange={setter} />
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Step 5: Advanced */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <GraduationCap className="h-4 w-4 text-primary" />
-                    5. Learning Goals (Optional)
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="space-y-2">
-                    <Label>Learning Objectives</Label>
-                    <Textarea
-                      placeholder="e.g., Students should be able to explain photosynthesis, identify plant cell structures..."
-                      value={learningObjectives}
-                      onChange={e => setLearningObjectives(e.target.value)}
-                      className="min-h-[60px]"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Additional Instructions</Label>
-                    <Textarea
-                      placeholder="e.g., Focus on real-world applications, include diagrams references, avoid overly technical jargon..."
-                      value={additionalInstructions}
-                      onChange={e => setAdditionalInstructions(e.target.value)}
-                      className="min-h-[60px]"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
             </div>
 
             {/* Right: Generated Prompt */}
@@ -564,7 +1181,7 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
                   </div>
                   <CardDescription className="text-xs">
                     {generatedPrompt
-                      ? `${totalQuestions} questions · ${enabledTypes.length} sections · ${difficulty}`
+                      ? `${totalQuestions} questions · ${enabledTypes.length} sections · ${difficulty} · ${TONES.find(t => t.value === tone)?.label}`
                       : 'Configure options to generate a prompt'}
                   </CardDescription>
                 </CardHeader>
@@ -579,6 +1196,7 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
                     <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
                       <Wand2 className="h-12 w-12 mb-4 opacity-30" />
                       <p className="text-sm">Select a subject to get started</p>
+                      <p className="text-xs mt-1 opacity-60">or try a Quick Preset above</p>
                     </div>
                   )}
                 </CardContent>
@@ -592,6 +1210,28 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
                   </p>
                 </CardContent>
               </Card>
+
+              {/* Stats summary */}
+              {generatedPrompt && (
+                <Card>
+                  <CardContent className="py-4">
+                    <div className="grid grid-cols-3 gap-4 text-center">
+                      <div>
+                        <p className="text-lg font-bold text-primary">{totalQuestions}</p>
+                        <p className="text-[10px] text-muted-foreground">Questions</p>
+                      </div>
+                      <div>
+                        <p className="text-lg font-bold text-primary">{enabledTypes.length}</p>
+                        <p className="text-[10px] text-muted-foreground">Sections</p>
+                      </div>
+                      <div>
+                        <p className="text-lg font-bold text-primary">{totalQuestions * pointsPerQuestion[0]}</p>
+                        <p className="text-[10px] text-muted-foreground">Total Points</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </div>
         </div>
