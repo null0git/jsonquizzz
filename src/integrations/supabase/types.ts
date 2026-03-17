@@ -61,6 +61,33 @@ export type Database = {
           },
         ]
       }
+      ratings: {
+        Row: {
+          created_at: string
+          email: string
+          feedback: string | null
+          id: string
+          rating: number
+          student_name: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          feedback?: string | null
+          id?: string
+          rating: number
+          student_name: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          feedback?: string | null
+          id?: string
+          rating?: number
+          student_name?: string
+        }
+        Relationships: []
+      }
       shared_quizzes: {
         Row: {
           access_count: number
