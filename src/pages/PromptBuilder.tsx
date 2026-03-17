@@ -1202,12 +1202,150 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
                 </CardContent>
               </Card>
 
-              <Card className="bg-accent/50">
-                <CardContent className="py-4">
-                  <p className="text-xs text-muted-foreground">
-                    <strong>Tip:</strong> Copy this prompt and paste it into ChatGPT (GPT-4), Gemini Pro, or Claude. 
-                    Then copy the JSON output and paste it into JsonQuizzz to play the quiz.
-                  </p>
+              {/* Where to Use This Prompt */}
+              <Card className="border-accent">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Globe className="h-4 w-4 text-primary" />
+                    Where to Paste This Prompt
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    Copy the prompt above and use it with any of these AI tools
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {/* NotebookLM - Featured */}
+                  <div className="rounded-lg border-2 border-primary/40 bg-primary/5 p-3 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <Brain className="h-4 w-4 text-primary" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-semibold">Google NotebookLM</p>
+                        <p className="text-[10px] text-muted-foreground">⭐ Recommended — Best for source-based quizzes</p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Upload your lecture notes, textbooks, or slides as sources, then paste this prompt to generate quizzes grounded in your actual materials.
+                    </p>
+                    <a
+                      href="https://notebooklm.google.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                    >
+                      Open NotebookLM →
+                    </a>
+                  </div>
+
+                  {/* Other AI Tools */}
+                  <div className="grid grid-cols-1 gap-2">
+                    {[
+                      { name: 'ChatGPT (GPT-4o)', url: 'https://chat.openai.com/', desc: 'Great all-rounder for quiz generation' },
+                      { name: 'Google Gemini', url: 'https://gemini.google.com/', desc: 'Fast and free, good for simple quizzes' },
+                      { name: 'Claude', url: 'https://claude.ai/', desc: 'Excellent for detailed explanations' },
+                      { name: 'Perplexity', url: 'https://www.perplexity.ai/', desc: 'Good for fact-checked, sourced quizzes' },
+                    ].map(tool => (
+                      <a
+                        key={tool.name}
+                        href={tool.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-3 rounded-lg border border-border bg-card p-2.5 hover:bg-accent/50 transition-colors"
+                      >
+                        <div className="h-6 w-6 rounded bg-muted flex items-center justify-center">
+                          <Sparkles className="h-3 w-3 text-muted-foreground" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-medium truncate">{tool.name}</p>
+                          <p className="text-[10px] text-muted-foreground truncate">{tool.desc}</p>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* NotebookLM Tutorial */}
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-primary" />
+                    How to Use NotebookLM with JsonQuizzz
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    Step-by-step guide to generate quizzes from your study materials
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-0">
+                  {[
+                    {
+                      step: 1,
+                      title: 'Open NotebookLM',
+                      desc: 'Go to notebooklm.google.com and sign in with your Google account. It\'s completely free.',
+                    },
+                    {
+                      step: 2,
+                      title: 'Create a Notebook',
+                      desc: 'Click "New Notebook" and give it a name related to your subject (e.g., "Biology Chapter 5").',
+                    },
+                    {
+                      step: 3,
+                      title: 'Upload Your Sources',
+                      desc: 'Add your study materials — PDFs, Google Docs, slides, websites, or YouTube links. NotebookLM will analyze them.',
+                    },
+                    {
+                      step: 4,
+                      title: 'Paste the Generated Prompt',
+                      desc: 'In the chat area at the bottom, paste the prompt you copied from this builder. NotebookLM will create quiz questions based on YOUR uploaded materials.',
+                    },
+                    {
+                      step: 5,
+                      title: 'Copy the JSON Output',
+                      desc: 'NotebookLM will return a JSON quiz. Select all the JSON text and copy it (Ctrl+C / Cmd+C).',
+                    },
+                    {
+                      step: 6,
+                      title: 'Load in JsonQuizzz',
+                      desc: 'Go back to the JsonQuizzz home page, paste the JSON into the input area, and click "Load Quiz" to start practicing!',
+                    },
+                  ].map((item, i) => (
+                    <div key={item.step} className="flex gap-3 py-3 border-b border-border/50 last:border-0">
+                      <div className="flex-shrink-0 h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
+                        {item.step}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium">{item.title}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+
+                  <div className="mt-4 rounded-lg bg-accent/50 p-3 space-y-2">
+                    <p className="text-xs font-medium flex items-center gap-1.5">
+                      <Lightbulb className="h-3.5 w-3.5 text-primary" />
+                      Pro Tips
+                    </p>
+                    <ul className="text-xs text-muted-foreground space-y-1.5 ml-5 list-disc">
+                      <li>Upload multiple sources for more comprehensive quizzes</li>
+                      <li>Use the "Source Context" field in the Content tab to tell the AI which chapters to focus on</li>
+                      <li>NotebookLM citations help verify that quiz answers are correct</li>
+                      <li>If the JSON has errors, ask NotebookLM to "fix the JSON format" in a follow-up message</li>
+                      <li>You can also ask NotebookLM to generate audio overviews of your sources for extra study</li>
+                    </ul>
+                  </div>
+
+                  <div className="mt-3 pt-3 border-t border-border/50">
+                    <a
+                      href="https://notebooklm.google.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center w-full gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2.5 text-sm font-medium hover:bg-primary/90 transition-colors"
+                    >
+                      <Brain className="h-4 w-4" />
+                      Open Google NotebookLM
+                    </a>
+                  </div>
                 </CardContent>
               </Card>
 
