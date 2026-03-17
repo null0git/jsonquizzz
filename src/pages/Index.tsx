@@ -3,6 +3,8 @@ import { QuizProvider, useQuiz } from '@/context/QuizContext';
 import { JsonInput } from '@/components/quiz/JsonInput';
 import { QuizPlayer } from '@/components/quiz/QuizPlayer';
 import { DarkModeToggle } from '@/components/DarkModeToggle';
+import { RatingDialog } from '@/components/rating/RatingDialog';
+import { TestimonialsCarousel } from '@/components/rating/TestimonialsCarousel';
 import { Button } from '@/components/ui/button';
 import { Sparkles, HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -22,6 +24,7 @@ function QuizContent() {
         />
         <div className="relative min-h-screen bg-background transition-colors duration-300">
           <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 flex items-center gap-1 sm:gap-2">
+            <RatingDialog />
             <DarkModeToggle />
             <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm">
               <Link to="/prompt-templates">
@@ -38,6 +41,7 @@ function QuizContent() {
             </Button>
           </div>
           <JsonInput onQuizLoad={loadQuiz} />
+          <TestimonialsCarousel />
         </div>
       </>
     );
