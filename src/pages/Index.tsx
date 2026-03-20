@@ -34,12 +34,6 @@ function QuizContent() {
               </Link>
             </Button>
             <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm">
-              <Link to="/ratings-analytics">
-                <BarChart3 className="h-4 w-4 sm:mr-1" />
-                <span className="hidden sm:inline">Analytics</span>
-              </Link>
-            </Button>
-            <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm">
               <Link to="/faq">
                 <HelpCircle className="h-4 w-4 sm:mr-1" />
                 <span className="hidden sm:inline">FAQ</span>
