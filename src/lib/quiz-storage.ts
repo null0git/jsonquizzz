@@ -95,14 +95,23 @@ export async function submitLeaderboardEntry(entry: {
   totalQuestions: number;
   timeSpentMs?: number;
 }): Promise<boolean> {
+  // Client-side validation
+  const name = entry.studentName.trim().slice(0, 100);
+  if (!name) return false;
+  const scorePercent = Math.max(0, Math.min(100, Math.round(entry.scorePercent)));
+  const totalPoints = Math.max(0, entry.totalPoints);
+  const earnedPoints = Math.max(0, Math.min(totalPoints, entry.earnedPoints));
+  const totalQuestions = Math.max(0, entry.totalQuestions);
+  const correctCount = Math.max(0, Math.min(totalQuestions, entry.correctCount));
+
   const { error } = await supabase.from('leaderboard_entries').insert({
     share_id: entry.shareId,
-    student_name: entry.studentName,
-    score_percent: entry.scorePercent,
-    earned_points: entry.earnedPoints,
-    total_points: entry.totalPoints,
-    correct_count: entry.correctCount,
-    total_questions: entry.totalQuestions,
+    student_name: name,
+    score_percent: scorePercent,
+    earned_points: earnedPoints,
+    total_points: totalPoints,
+    correct_count: correctCount,
+    total_questions: totalQuestions,
     time_spent_ms: entry.timeSpentMs || null,
   });
 

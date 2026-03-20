@@ -129,6 +129,7 @@ export function QuizResults({ results, onReset, analytics, getFormattedTime, sha
                     placeholder="Your name..."
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
+                    maxLength={100}
                   />
                 </div>
                 <Button
