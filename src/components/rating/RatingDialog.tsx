@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,24 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
 export function RatingDialog() {
+  const [avgRating, setAvgRating] = useState<number | null>(null);
+  const [totalRatings, setTotalRatings] = useState(0);
+
+  const fetchAverage = async () => {
+    const { data } = await supabase.from('ratings').select('rating');
+    if (data && data.length > 0) {
+      const sum = data.reduce((acc, r) => acc + r.rating, 0);
+      setAvgRating(Math.round((sum / data.length) * 10) / 10);
+      setTotalRatings(data.length);
+    }
+  };
+
+  useEffect(() => {
+    fetchAverage();
+    const handler = () => fetchAverage();
+    window.addEventListener('rating-submitted', handler);
+    return () => window.removeEventListener('rating-submitted', handler);
+  }, []);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
