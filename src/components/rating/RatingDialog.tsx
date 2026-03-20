@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,24 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
 export function RatingDialog() {
+  const [avgRating, setAvgRating] = useState<number | null>(null);
+  const [totalRatings, setTotalRatings] = useState(0);
+
+  const fetchAverage = async () => {
+    const { data } = await supabase.from('ratings').select('rating');
+    if (data && data.length > 0) {
+      const sum = data.reduce((acc, r) => acc + r.rating, 0);
+      setAvgRating(Math.round((sum / data.length) * 10) / 10);
+      setTotalRatings(data.length);
+    }
+  };
+
+  useEffect(() => {
+    fetchAverage();
+    const handler = () => fetchAverage();
+    window.addEventListener('rating-submitted', handler);
+    return () => window.removeEventListener('rating-submitted', handler);
+  }, []);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -55,8 +73,13 @@ export function RatingDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="icon" className="rounded-full h-8 w-8 sm:h-9 sm:w-9" title="Rate Us">
+        <Button variant="outline" size="sm" className="rounded-full h-8 sm:h-9 gap-1.5 px-2 sm:px-3" title="Rate Us">
           <Star className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-500 fill-yellow-500" />
+          {avgRating !== null && (
+            <span className="text-xs sm:text-sm font-medium text-foreground">
+              {avgRating} <span className="text-muted-foreground">({totalRatings})</span>
+            </span>
+          )}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
