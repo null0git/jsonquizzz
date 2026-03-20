@@ -6,7 +6,7 @@ import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { RatingDialog } from '@/components/rating/RatingDialog';
 import { TestimonialsCarousel } from '@/components/rating/TestimonialsCarousel';
 import { Button } from '@/components/ui/button';
-import { Sparkles, HelpCircle } from 'lucide-react';
+import { Sparkles, HelpCircle, BarChart3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { QuizSEO } from '@/components/QuizSEO';
@@ -31,6 +31,12 @@ function QuizContent() {
                 <Sparkles className="h-4 w-4 mr-1 sm:mr-2" />
                 <span className="hidden sm:inline">Prompt Templates</span>
                 <span className="sm:hidden">Templates</span>
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm">
+              <Link to="/ratings-analytics">
+                <BarChart3 className="h-4 w-4 sm:mr-1" />
+                <span className="hidden sm:inline">Analytics</span>
               </Link>
             </Button>
             <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm">

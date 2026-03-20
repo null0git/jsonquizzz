@@ -9,6 +9,7 @@ import { PromptTemplates } from "./pages/PromptTemplates";
 import { PromptBuilder } from "./pages/PromptBuilder";
 import PracticeQuiz from "./pages/PracticeQuiz";
 import FAQ from "./pages/FAQ";
+import RatingsAnalytics from "./pages/RatingsAnalytics";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
             <Route path="/prompt-builder" element={<PromptBuilder />} />
             <Route path="/practice/:quizId" element={<PracticeQuiz />} />
             <Route path="/faq" element={<FAQ />} />
+            <Route path="/ratings-analytics" element={<RatingsAnalytics />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
