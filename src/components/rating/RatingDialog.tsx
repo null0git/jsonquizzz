@@ -73,8 +73,13 @@ export function RatingDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="icon" className="rounded-full h-8 w-8 sm:h-9 sm:w-9" title="Rate Us">
+        <Button variant="outline" size="sm" className="rounded-full h-8 sm:h-9 gap-1.5 px-2 sm:px-3" title="Rate Us">
           <Star className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-500 fill-yellow-500" />
+          {avgRating !== null && (
+            <span className="text-xs sm:text-sm font-medium text-foreground">
+              {avgRating} <span className="text-muted-foreground">({totalRatings})</span>
+            </span>
+          )}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
