@@ -78,9 +78,11 @@ export function TestimonialsCarousel() {
 
   return (
     <div className="w-full py-8 sm:py-12">
-      <h2 className="text-xl sm:text-2xl font-bold text-center mb-6 text-foreground">
-        What Students Say ⭐
-      </h2>
+      <Link to="/ratings-analytics" className="block hover:opacity-80 transition-opacity">
+        <h2 className="text-xl sm:text-2xl font-bold text-center mb-6 text-foreground cursor-pointer">
+          What Students Say ⭐
+        </h2>
+      </Link>
       <div
         ref={scrollRef}
         onMouseEnter={() => setIsHovered(true)}
