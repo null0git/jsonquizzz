@@ -6,7 +6,7 @@ import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { RatingDialog } from '@/components/rating/RatingDialog';
 import { TestimonialsCarousel } from '@/components/rating/TestimonialsCarousel';
 import { Button } from '@/components/ui/button';
-import { Sparkles, HelpCircle, BarChart3 } from 'lucide-react';
+import { Sparkles, HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { QuizSEO } from '@/components/QuizSEO';
