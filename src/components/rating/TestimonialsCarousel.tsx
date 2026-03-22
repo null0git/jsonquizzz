@@ -20,8 +20,8 @@ export function TestimonialsCarousel() {
   const [isHovered, setIsHovered] = useState(false);
 
   const fetchRatings = async () => {
-    const { data } = await supabase
-      .from('ratings_public' as any)
+    const { data } = await (supabase as any)
+      .from('ratings_public')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(50);

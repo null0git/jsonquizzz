@@ -28,8 +28,8 @@ export default function RatingsAnalytics() {
 
   useEffect(() => {
     const fetch = async () => {
-      const { data } = await supabase
-        .from('ratings_public' as any)
+      const { data } = await (supabase as any)
+        .from('ratings_public')
         .select('*')
         .order('created_at', { ascending: true });
       if (data) setRatings(data as Rating[]);
