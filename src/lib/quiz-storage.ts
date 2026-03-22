@@ -27,16 +27,22 @@ export async function saveQuizForSharing(quiz: unknown): Promise<{ shareId: stri
   const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
   const quizTitle = (quiz as { title?: string })?.title || 'Untitled Quiz';
 
-  const { error } = await supabase.from('shared_quizzes').insert([{
-    share_id: shareId,
-    quiz_data: JSON.parse(JSON.stringify(quiz)),
-    quiz_title: quizTitle,
-    expires_at: expiresAt.toISOString(),
-  }]);
+  const { data, error } = await supabase.functions.invoke('create-shared-quiz', {
+    body: {
+      shareId,
+      quizData: JSON.parse(JSON.stringify(quiz)),
+      quizTitle,
+      expiresAt: expiresAt.toISOString(),
+    },
+  });
 
   if (error) {
     console.error('Error saving quiz:', error);
     throw new Error('Failed to save quiz for sharing');
+  }
+
+  if (data?.error) {
+    throw new Error(data.error);
   }
 
   return { shareId, expiresAt };
