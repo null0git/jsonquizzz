@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { shareId, quizData, quizTitle, expiresAt } = await req.json();
+    const { shareId, quizData, quizTitle } = await req.json();
 
     if (!shareId || !quizData || typeof shareId !== "string" || shareId.length > 100) {
       return new Response(JSON.stringify({ error: "Invalid request" }), {
