@@ -4,6 +4,14 @@
 import type { QuizResult } from '@/types/quiz';
 import type { QuizAnalytics } from '@/hooks/useQuizAnalytics';
 
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 export interface PDFExportOptions {
   results: QuizResult;
   analytics?: QuizAnalytics | null;
@@ -96,7 +104,7 @@ export function generatePDFContent(options: PDFExportOptions): string {
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Quiz Results - ${results.quizTitle}</title>
+  <title>Quiz Results - ${escapeHtml(results.quizTitle)}</title>
   <style>
     * {
       margin: 0;
@@ -320,9 +328,9 @@ export function generatePDFContent(options: PDFExportOptions): string {
 <body>
   <div class="header">
     <div class="logo">📝 JsonQuizzz</div>
-    <h1 class="quiz-title">${results.quizTitle}</h1>
-    <div class="date">${currentDate}</div>
-    ${studentName ? `<div class="student-name">Student: <strong>${studentName}</strong></div>` : ''}
+    <h1 class="quiz-title">${escapeHtml(results.quizTitle)}</h1>
+    <div class="date">${escapeHtml(currentDate)}</div>
+    ${studentName ? `<div class="student-name">Student: <strong>${escapeHtml(studentName)}</strong></div>` : ''}
   </div>
   
   <div class="score-card">
@@ -354,7 +362,7 @@ export function generatePDFContent(options: PDFExportOptions): string {
   <div class="recommendations">
     <h3>📚 Study Recommendations</h3>
     <ul>
-      ${recommendations.map(rec => `<li>${rec}</li>`).join('')}
+      ${recommendations.map(rec => `<li>${escapeHtml(rec)}</li>`).join('')}
     </ul>
   </div>
   ` : ''}
@@ -367,7 +375,7 @@ export function generatePDFContent(options: PDFExportOptions): string {
       return `
       <div class="section-item">
         <div>
-          <div class="section-item-name">${section.sectionTitle}</div>
+          <div class="section-item-name">${escapeHtml(section.sectionTitle)}</div>
           <div class="section-item-stats">
             <span class="correct-indicator">✓ ${section.correctCount}</span>
             <span class="incorrect-indicator">✗ ${section.incorrectCount}</span>
