@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { shareId, quizData, quizTitle, expiresAt } = await req.json();
+    const { shareId, quizData, quizTitle } = await req.json();
 
     if (!shareId || !quizData || typeof shareId !== "string" || shareId.length > 100) {
       return new Response(JSON.stringify({ error: "Invalid request" }), {
@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
       share_id: shareId,
       quiz_data: quizData,
       quiz_title: (quizTitle || "Untitled Quiz").slice(0, 200),
-      expires_at: expiresAt,
+      expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
     });
 
     if (insertError) {
