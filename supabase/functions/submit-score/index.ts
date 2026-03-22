@@ -186,12 +186,42 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Fetch quiz data server-side
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
+    // --- Rate limiting: max 5 submissions per shareId per IP per hour ---
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("cf-connecting-ip") || "unknown";
+
+    // Cleanup old entries first
+    await supabase.from("submission_rate_limits")
+      .delete()
+      .lt("submitted_at", new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString());
+
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count: recentCount } = await supabase
+      .from("submission_rate_limits")
+      .select("*", { count: "exact", head: true })
+      .eq("share_id", shareId)
+      .eq("client_ip", clientIp)
+      .gte("submitted_at", oneHourAgo);
+
+    if ((recentCount ?? 0) >= 5) {
+      return new Response(JSON.stringify({ error: "Too many submissions. Please try again later." }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Record this submission attempt
+    await supabase.from("submission_rate_limits").insert({
+      share_id: shareId,
+      client_ip: clientIp,
+    });
+
+    // Fetch quiz data server-side
     const { data: quiz, error: quizError } = await supabase
       .from("shared_quizzes")
       .select("quiz_data")
@@ -208,21 +238,12 @@ Deno.serve(async (req) => {
 
     const quizData = quiz.quiz_data as any;
 
-    // Build question map
-    const questionMap = new Map<string, any>();
-    for (const section of quizData.sections || []) {
-      for (const q of section.questions || []) {
-        questionMap.set(q.id, q);
-      }
-    }
-
-    // Grade each answer
+    // Build question map & grade
     let totalPoints = 0;
     let earnedPoints = 0;
     let correctCount = 0;
     let totalQuestions = 0;
 
-    // Count all questions in quiz
     for (const section of quizData.sections || []) {
       for (const q of section.questions || []) {
         totalQuestions++;
@@ -230,7 +251,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Grade submitted answers
     const answerMap = new Map<string, unknown>();
     for (const a of answers) {
       answerMap.set(a.questionId, a.answer);
@@ -249,17 +269,20 @@ Deno.serve(async (req) => {
 
     const scorePercent = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
 
-    // Insert verified score
-    const { error: insertError } = await supabase.from("leaderboard_entries").insert({
-      share_id: shareId,
-      student_name: name,
-      score_percent: Math.max(0, Math.min(100, scorePercent)),
-      earned_points: Math.max(0, earnedPoints),
-      total_points: Math.max(0, totalPoints),
-      correct_count: Math.max(0, Math.min(totalQuestions, correctCount)),
-      total_questions: totalQuestions,
-      time_spent_ms: timeSpentMs ? Math.max(0, Math.round(timeSpentMs)) : null,
-    });
+    // Insert verified score (unique constraint on share_id + student_name prevents duplicates)
+    const { error: insertError } = await supabase.from("leaderboard_entries").upsert(
+      {
+        share_id: shareId,
+        student_name: name,
+        score_percent: Math.max(0, Math.min(100, scorePercent)),
+        earned_points: Math.max(0, earnedPoints),
+        total_points: Math.max(0, totalPoints),
+        correct_count: Math.max(0, Math.min(totalQuestions, correctCount)),
+        total_questions: totalQuestions,
+        time_spent_ms: timeSpentMs ? Math.max(0, Math.round(timeSpentMs)) : null,
+      },
+      { onConflict: "share_id,student_name" }
+    );
 
     if (insertError) {
       console.error("Insert error:", insertError);
