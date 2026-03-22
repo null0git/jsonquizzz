@@ -328,9 +328,9 @@ export function generatePDFContent(options: PDFExportOptions): string {
 <body>
   <div class="header">
     <div class="logo">📝 JsonQuizzz</div>
-    <h1 class="quiz-title">${results.quizTitle}</h1>
-    <div class="date">${currentDate}</div>
-    ${studentName ? `<div class="student-name">Student: <strong>${studentName}</strong></div>` : ''}
+    <h1 class="quiz-title">${escapeHtml(results.quizTitle)}</h1>
+    <div class="date">${escapeHtml(currentDate)}</div>
+    ${studentName ? `<div class="student-name">Student: <strong>${escapeHtml(studentName)}</strong></div>` : ''}
   </div>
   
   <div class="score-card">
