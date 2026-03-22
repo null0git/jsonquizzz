@@ -60,16 +60,9 @@ export async function loadSharedQuiz(shareId: string): Promise<{
     return null;
   }
 
-  // Update access time and extend expiration
+  // Update access time via secure RPC function
+  await supabase.rpc('update_quiz_access', { p_share_id: shareId } as any);
   const newExpiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
-  await supabase
-    .from('shared_quizzes')
-    .update({
-      last_accessed_at: new Date().toISOString(),
-      expires_at: newExpiresAt.toISOString(),
-      access_count: (data.access_count || 0) + 1,
-    })
-    .eq('share_id', shareId);
 
   return {
     quiz: data.quiz_data,
