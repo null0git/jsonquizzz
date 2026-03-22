@@ -7,7 +7,6 @@ import { supabase } from '@/integrations/supabase/client';
 interface Rating {
   id: string;
   student_name: string;
-  email: string;
   rating: number;
   feedback: string | null;
   created_at: string;
