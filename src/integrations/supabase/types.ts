@@ -150,6 +150,7 @@ export type Database = {
     }
     Functions: {
       cleanup_expired_quizzes: { Args: never; Returns: number }
+      update_quiz_access: { Args: { p_share_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

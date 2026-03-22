@@ -375,7 +375,7 @@ export function generatePDFContent(options: PDFExportOptions): string {
       return `
       <div class="section-item">
         <div>
-          <div class="section-item-name">${section.sectionTitle}</div>
+          <div class="section-item-name">${escapeHtml(section.sectionTitle)}</div>
           <div class="section-item-stats">
             <span class="correct-indicator">✓ ${section.correctCount}</span>
             <span class="incorrect-indicator">✗ ${section.incorrectCount}</span>
