@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
       share_id: shareId,
       quiz_data: quizData,
       quiz_title: (quizTitle || "Untitled Quiz").slice(0, 200),
-      expires_at: expiresAt,
+      expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
     });
 
     if (insertError) {
