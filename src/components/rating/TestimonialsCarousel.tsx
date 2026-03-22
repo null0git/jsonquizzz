@@ -7,26 +7,11 @@ import { supabase } from '@/integrations/supabase/client';
 interface Rating {
   id: string;
   student_name: string;
-  email: string;
   rating: number;
   feedback: string | null;
   created_at: string;
 }
 
-function maskEmail(email: string): string {
-  const [local, domain] = email.split('@');
-  if (!domain) return '***@***';
-  const maskedLocal =
-    local.length <= 2
-      ? '*'.repeat(local.length)
-      : local[0] + '*'.repeat(Math.max(local.length - 2, 1)) + local[local.length - 1];
-  const domParts = domain.split('.');
-  const maskedDomain =
-    domParts[0].length <= 2
-      ? '*'.repeat(domParts[0].length)
-      : domParts[0][0] + '*'.repeat(domParts[0].length - 2) + domParts[0][domParts[0].length - 1];
-  return `${maskedLocal}@${maskedDomain}.${domParts.slice(1).join('.')}`;
-}
 
 export function TestimonialsCarousel() {
   const [ratings, setRatings] = useState<Rating[]>([]);
@@ -35,8 +20,8 @@ export function TestimonialsCarousel() {
   const [isHovered, setIsHovered] = useState(false);
 
   const fetchRatings = async () => {
-    const { data } = await supabase
-      .from('ratings')
+    const { data } = await (supabase as any)
+      .from('ratings_public')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(50);
@@ -114,7 +99,6 @@ export function TestimonialsCarousel() {
               )}
               <div>
                 <p className="text-sm font-medium text-foreground">{r.student_name}</p>
-                <p className="text-xs text-muted-foreground">{maskEmail(r.email)}</p>
               </div>
             </CardContent>
           </Card>

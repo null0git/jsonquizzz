@@ -15,7 +15,6 @@ import {
 interface Rating {
   id: string;
   student_name: string;
-  email: string;
   rating: number;
   feedback: string | null;
   created_at: string;
@@ -29,8 +28,8 @@ export default function RatingsAnalytics() {
 
   useEffect(() => {
     const fetch = async () => {
-      const { data } = await supabase
-        .from('ratings')
+      const { data } = await (supabase as any)
+        .from('ratings_public')
         .select('*')
         .order('created_at', { ascending: true });
       if (data) setRatings(data as Rating[]);
