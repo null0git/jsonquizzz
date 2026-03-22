@@ -4,6 +4,14 @@
 import type { QuizResult } from '@/types/quiz';
 import type { QuizAnalytics } from '@/hooks/useQuizAnalytics';
 
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 export interface PDFExportOptions {
   results: QuizResult;
   analytics?: QuizAnalytics | null;
