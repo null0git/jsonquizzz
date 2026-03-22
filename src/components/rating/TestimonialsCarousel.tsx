@@ -21,7 +21,7 @@ export function TestimonialsCarousel() {
 
   const fetchRatings = async () => {
     const { data } = await supabase
-      .from('ratings')
+      .from('ratings_public' as any)
       .select('*')
       .order('created_at', { ascending: false })
       .limit(50);
