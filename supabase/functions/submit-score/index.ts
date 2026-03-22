@@ -192,8 +192,8 @@ Deno.serve(async (req) => {
     );
 
     // --- Rate limiting: max 5 submissions per shareId per IP per hour ---
-    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      req.headers.get("cf-connecting-ip") || "unknown";
+    const clientIp = req.headers.get("cf-connecting-ip") ||
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
     // Cleanup old entries first
     await supabase.from("submission_rate_limits")
