@@ -104,7 +104,7 @@ export function generatePDFContent(options: PDFExportOptions): string {
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Quiz Results - ${results.quizTitle}</title>
+  <title>Quiz Results - ${escapeHtml(results.quizTitle)}</title>
   <style>
     * {
       margin: 0;
