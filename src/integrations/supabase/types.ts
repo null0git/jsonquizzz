@@ -61,6 +61,24 @@ export type Database = {
           },
         ]
       }
+      quiz_creation_rate_limits: {
+        Row: {
+          client_ip: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          client_ip: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          client_ip?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
       ratings: {
         Row: {
           created_at: string
