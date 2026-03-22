@@ -45,19 +45,20 @@ export function QuizResults({ results, onReset, analytics, getFormattedTime, sha
   const handleSubmitToLeaderboard = async () => {
     if (!shareId || !studentName.trim()) return;
     setIsSubmitting(true);
-    const totalQuestions = results.sections.reduce((sum, s) => sum + s.results.length, 0);
-    const success = await submitLeaderboardEntry({
+    
+    // Collect user answers from results for server-side grading
+    const answers = results.sections.flatMap(s =>
+      s.results.map(r => ({ questionId: r.questionId, answer: r.userAnswer }))
+    );
+    
+    const response = await submitLeaderboardEntry({
       shareId,
       studentName: studentName.trim(),
-      scorePercent: percentage,
-      earnedPoints: results.earnedPoints,
-      totalPoints: results.totalPoints,
-      correctCount: results.correctCount,
-      totalQuestions,
+      answers,
       timeSpentMs: analytics?.totalTimeSpent,
     });
     setIsSubmitting(false);
-    if (success) {
+    if (response.success) {
       setSubmittedToLeaderboard(true);
       toast({ title: 'Score submitted!', description: 'Your score has been added to the leaderboard.' });
     } else {
