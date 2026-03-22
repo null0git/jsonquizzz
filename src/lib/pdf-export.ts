@@ -362,7 +362,7 @@ export function generatePDFContent(options: PDFExportOptions): string {
   <div class="recommendations">
     <h3>📚 Study Recommendations</h3>
     <ul>
-      ${recommendations.map(rec => `<li>${rec}</li>`).join('')}
+      ${recommendations.map(rec => `<li>${escapeHtml(rec)}</li>`).join('')}
     </ul>
   </div>
   ` : ''}
