@@ -123,7 +123,30 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      ratings_public: {
+        Row: {
+          created_at: string | null
+          feedback: string | null
+          id: string | null
+          rating: number | null
+          student_name: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          feedback?: string | null
+          id?: string | null
+          rating?: number | null
+          student_name?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          feedback?: string | null
+          id?: string | null
+          rating?: number | null
+          student_name?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       cleanup_expired_quizzes: { Args: never; Returns: number }
