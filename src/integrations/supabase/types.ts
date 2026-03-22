@@ -121,6 +121,27 @@ export type Database = {
         }
         Relationships: []
       }
+      submission_rate_limits: {
+        Row: {
+          client_ip: string
+          id: string
+          share_id: string
+          submitted_at: string
+        }
+        Insert: {
+          client_ip: string
+          id?: string
+          share_id: string
+          submitted_at?: string
+        }
+        Update: {
+          client_ip?: string
+          id?: string
+          share_id?: string
+          submitted_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       ratings_public: {
@@ -150,6 +171,7 @@ export type Database = {
     }
     Functions: {
       cleanup_expired_quizzes: { Args: never; Returns: number }
+      cleanup_rate_limits: { Args: never; Returns: undefined }
       update_quiz_access: { Args: { p_share_id: string }; Returns: undefined }
     }
     Enums: {
