@@ -77,42 +77,38 @@ export async function loadSharedQuiz(shareId: string): Promise<{
   };
 }
 
-// Submit a leaderboard entry
+// Submit a leaderboard entry via server-side grading
 export async function submitLeaderboardEntry(entry: {
   shareId: string;
   studentName: string;
-  scorePercent: number;
-  earnedPoints: number;
-  totalPoints: number;
-  correctCount: number;
-  totalQuestions: number;
+  answers: Array<{ questionId: string; answer: unknown }>;
   timeSpentMs?: number;
-}): Promise<boolean> {
-  // Client-side validation
+}): Promise<{ success: boolean; scorePercent?: number; earnedPoints?: number; totalPoints?: number; correctCount?: number; totalQuestions?: number }> {
   const name = entry.studentName.trim().slice(0, 100);
-  if (!name) return false;
-  const scorePercent = Math.max(0, Math.min(100, Math.round(entry.scorePercent)));
-  const totalPoints = Math.max(0, entry.totalPoints);
-  const earnedPoints = Math.max(0, Math.min(totalPoints, entry.earnedPoints));
-  const totalQuestions = Math.max(0, entry.totalQuestions);
-  const correctCount = Math.max(0, Math.min(totalQuestions, entry.correctCount));
+  if (!name) return { success: false };
 
-  const { error } = await supabase.from('leaderboard_entries').insert({
-    share_id: entry.shareId,
-    student_name: name,
-    score_percent: scorePercent,
-    earned_points: earnedPoints,
-    total_points: totalPoints,
-    correct_count: correctCount,
-    total_questions: totalQuestions,
-    time_spent_ms: entry.timeSpentMs || null,
+  const { data, error } = await supabase.functions.invoke('submit-score', {
+    body: {
+      shareId: entry.shareId,
+      studentName: name,
+      answers: entry.answers,
+      timeSpentMs: entry.timeSpentMs || null,
+    },
   });
 
   if (error) {
     console.error('Error submitting leaderboard entry:', error);
-    return false;
+    return { success: false };
   }
-  return true;
+
+  return {
+    success: true,
+    scorePercent: data?.scorePercent,
+    earnedPoints: data?.earnedPoints,
+    totalPoints: data?.totalPoints,
+    correctCount: data?.correctCount,
+    totalQuestions: data?.totalQuestions,
+  };
 }
 
 // Get leaderboard for a quiz
