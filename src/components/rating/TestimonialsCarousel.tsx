@@ -99,7 +99,6 @@ export function TestimonialsCarousel() {
               )}
               <div>
                 <p className="text-sm font-medium text-foreground">{r.student_name}</p>
-                <p className="text-xs text-muted-foreground">{maskEmail(r.email)}</p>
               </div>
             </CardContent>
           </Card>

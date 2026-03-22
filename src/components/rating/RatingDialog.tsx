@@ -13,7 +13,7 @@ export function RatingDialog() {
   const [totalRatings, setTotalRatings] = useState(0);
 
   const fetchAverage = async () => {
-    const { data } = await supabase.from('ratings').select('rating');
+    const { data } = await supabase.from('ratings_public' as any).select('rating');
     if (data && data.length > 0) {
       const sum = data.reduce((acc, r) => acc + r.rating, 0);
       setAvgRating(Math.round((sum / data.length) * 10) / 10);
