@@ -304,12 +304,18 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
           </CardContent>
         </Card>
         
-        {/* Help Link */}
-        <div className="text-center">
+        {/* Help Links */}
+        <div className="text-center flex flex-col items-center gap-1">
           <Button variant="link" asChild className="text-muted-foreground">
             <Link to="/faq">
               <HelpCircle className="h-4 w-4 mr-2" />
               Need help? Check our FAQ
+            </Link>
+          </Button>
+          <Button variant="link" asChild className="text-muted-foreground">
+            <Link to="/how-to-use">
+              <BookOpen className="h-4 w-4 mr-2" />
+              How to Use JsonQuizzz
             </Link>
           </Button>
         </div>
