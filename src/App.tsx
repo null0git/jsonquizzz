@@ -29,6 +29,7 @@ const App = () => (
             <Route path="/practice/:quizId" element={<PracticeQuiz />} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/ratings-analytics" element={<RatingsAnalytics />} />
+            <Route path="/how-to-use" element={<HowToUse />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
