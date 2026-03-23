@@ -4,7 +4,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FileJson, Upload, AlertCircle, Copy, Check, HelpCircle } from 'lucide-react';
+import { FileJson, Upload, AlertCircle, Copy, Check, HelpCircle, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { validateQuizJson, parseQuiz } from '@/lib/quiz-validator';
 import { FileUpload } from './FileUpload';

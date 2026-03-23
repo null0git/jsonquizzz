@@ -10,6 +10,7 @@ import { PromptBuilder } from "./pages/PromptBuilder";
 import PracticeQuiz from "./pages/PracticeQuiz";
 import FAQ from "./pages/FAQ";
 import RatingsAnalytics from "./pages/RatingsAnalytics";
+import HowToUse from "./pages/HowToUse";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
