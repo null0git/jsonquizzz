@@ -167,6 +167,8 @@ const promptBuilderSteps: SubStep[] = [
       'Select one or more levels. The AI prompt will instruct the model to target those cognitive levels.',
     ],
     tip: 'For introductory courses, focus on Remember + Understand. For advanced courses, target Analyze + Evaluate.',
+    screenshot: promptBuilderSettings,
+    screenshotAlt: 'Prompt Builder Settings tab showing Bloom\'s Taxonomy levels with Apply, Analyze, Evaluate and Create selected',
   },
   {
     title: 'Advanced Options',
