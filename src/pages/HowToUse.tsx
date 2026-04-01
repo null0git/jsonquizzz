@@ -121,6 +121,8 @@ const promptBuilderSteps: SubStep[] = [
       'If none of the presets match, skip this step and configure everything manually.',
     ],
     tip: '"Quick MCQ" is great for a simple multiple-choice quiz. "Comprehensive Exam" creates a full mixed-type assessment.',
+    screenshot: promptBuilderOverview,
+    screenshotAlt: 'Prompt Builder Quick Presets showing Quick Review, Deep Assessment, Vocabulary Builder, and more preset options',
   },
   {
     title: 'Basic Configuration',
@@ -134,6 +136,8 @@ const promptBuilderSteps: SubStep[] = [
       'Language: Select the language for quiz content — supports 17+ languages including English, Spanish, Arabic, Chinese, and more.',
     ],
     tip: 'Be as specific as possible with the topic. "Photosynthesis in C4 plants" produces better questions than just "Biology".',
+    screenshot: promptBuilderConfig,
+    screenshotAlt: 'Prompt Builder Basic Configuration showing Subject, Topic, Grade Level, Difficulty and Language fields filled in with Biology settings',
   },
   {
     title: 'Question Types & Counts',
