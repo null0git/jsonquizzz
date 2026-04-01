@@ -256,7 +256,7 @@ function FAQContent() {
             <CardContent className="py-8 text-center">
               <h3 className="text-xl font-semibold mb-2">Still have questions?</h3>
               <p className="text-muted-foreground mb-4">
-                Check out our prompt templates or start creating your first quiz!
+                Check out our prompt templates, start creating your first quiz, or reach out to us directly!
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Button asChild>
@@ -270,6 +270,12 @@ function FAQContent() {
                   </Link>
                 </Button>
               </div>
+              <p className="text-sm text-muted-foreground mt-4">
+                Or contact us at{' '}
+                <a href="mailto:jsonquizzz@gmail.com" className="text-primary hover:underline font-medium">
+                  jsonquizzz@gmail.com
+                </a>
+              </p>
             </CardContent>
           </Card>
         </div>
