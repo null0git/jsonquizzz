@@ -7,11 +7,19 @@ import {
   ArrowLeft, BookOpen, FileJson, Play, Share2, BarChart3, Sparkles,
   CheckCircle2, Lightbulb, Clock, Shuffle, Eye, Wand2, GraduationCap,
   Settings2, Layers, Target, Brain, Globe, Copy, ArrowRight, ExternalLink,
-  MessageSquare, Users, Palette
+  MessageSquare, Users, Palette, ZoomIn
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { useState } from 'react';
+
+// Screenshot imports
+import promptBuilderOverview from '@/assets/prompt-builder-overview.png';
+import promptBuilderConfig from '@/assets/prompt-builder-config.png';
+import promptBuilderStyle from '@/assets/prompt-builder-style.png';
+import promptBuilderSettings from '@/assets/prompt-builder-settings.png';
+import promptBuilderAdvanced from '@/assets/prompt-builder-advanced.png';
 
 interface Step {
   number: number;
