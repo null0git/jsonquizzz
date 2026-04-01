@@ -183,6 +183,8 @@ const promptBuilderSteps: SubStep[] = [
       'Distractor Strategy: Control how wrong answers are crafted — "common misconceptions" creates realistic wrong options that test true understanding.',
     ],
     tip: 'The Source Context field is incredibly powerful. Paste your lecture notes and the AI will generate questions directly from your material.',
+    screenshot: promptBuilderAdvanced,
+    screenshotAlt: 'Prompt Builder Advanced tab showing Explanation Preferences with Step-by-Step Reasoning and Accessibility options',
   },
   {
     title: 'Generate & Copy the Prompt',
