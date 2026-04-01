@@ -7,11 +7,19 @@ import {
   ArrowLeft, BookOpen, FileJson, Play, Share2, BarChart3, Sparkles,
   CheckCircle2, Lightbulb, Clock, Shuffle, Eye, Wand2, GraduationCap,
   Settings2, Layers, Target, Brain, Globe, Copy, ArrowRight, ExternalLink,
-  MessageSquare, Users, Palette
+  MessageSquare, Users, Palette, ZoomIn
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { useState } from 'react';
+
+// Screenshot imports
+import promptBuilderOverview from '@/assets/prompt-builder-overview.png';
+import promptBuilderConfig from '@/assets/prompt-builder-config.png';
+import promptBuilderStyle from '@/assets/prompt-builder-style.png';
+import promptBuilderSettings from '@/assets/prompt-builder-settings.png';
+import promptBuilderAdvanced from '@/assets/prompt-builder-advanced.png';
 
 interface Step {
   number: number;
@@ -28,6 +36,8 @@ interface SubStep {
   icon: React.ReactNode;
   instructions: string[];
   tip?: string;
+  screenshot?: string;
+  screenshotAlt?: string;
 }
 
 // ─── Main workflow steps ───
@@ -111,6 +121,8 @@ const promptBuilderSteps: SubStep[] = [
       'If none of the presets match, skip this step and configure everything manually.',
     ],
     tip: '"Quick MCQ" is great for a simple multiple-choice quiz. "Comprehensive Exam" creates a full mixed-type assessment.',
+    screenshot: promptBuilderOverview,
+    screenshotAlt: 'Prompt Builder Quick Presets showing Quick Review, Deep Assessment, Vocabulary Builder, and more preset options',
   },
   {
     title: 'Basic Configuration',
@@ -124,6 +136,8 @@ const promptBuilderSteps: SubStep[] = [
       'Language: Select the language for quiz content — supports 17+ languages including English, Spanish, Arabic, Chinese, and more.',
     ],
     tip: 'Be as specific as possible with the topic. "Photosynthesis in C4 plants" produces better questions than just "Biology".',
+    screenshot: promptBuilderConfig,
+    screenshotAlt: 'Prompt Builder Basic Configuration showing Subject, Topic, Grade Level, Difficulty and Language fields filled in with Biology settings',
   },
   {
     title: 'Question Types & Counts',
@@ -136,6 +150,8 @@ const promptBuilderSteps: SubStep[] = [
       'The total question count updates in real time as you adjust.',
     ],
     tip: 'Start with 2-3 question types. Too many different types in one quiz can overwhelm students.',
+    screenshot: promptBuilderStyle,
+    screenshotAlt: 'Prompt Builder Style tab showing Tone & Voice options like Academic, Conversational, Clinical, and Question Styles',
   },
   {
     title: 'Bloom\'s Taxonomy Targeting',
@@ -151,6 +167,8 @@ const promptBuilderSteps: SubStep[] = [
       'Select one or more levels. The AI prompt will instruct the model to target those cognitive levels.',
     ],
     tip: 'For introductory courses, focus on Remember + Understand. For advanced courses, target Analyze + Evaluate.',
+    screenshot: promptBuilderSettings,
+    screenshotAlt: 'Prompt Builder Settings tab showing Bloom\'s Taxonomy levels with Apply, Analyze, Evaluate and Create selected',
   },
   {
     title: 'Advanced Options',
@@ -165,6 +183,8 @@ const promptBuilderSteps: SubStep[] = [
       'Distractor Strategy: Control how wrong answers are crafted — "common misconceptions" creates realistic wrong options that test true understanding.',
     ],
     tip: 'The Source Context field is incredibly powerful. Paste your lecture notes and the AI will generate questions directly from your material.',
+    screenshot: promptBuilderAdvanced,
+    screenshotAlt: 'Prompt Builder Advanced tab showing Explanation Preferences with Step-by-Step Reasoning and Accessibility options',
   },
   {
     title: 'Generate & Copy the Prompt',
@@ -220,6 +240,41 @@ const features: FeatureInfo[] = [
     icon: <Share2 className="h-5 w-5" />,
   },
 ];
+
+function ScreenshotPreview({ src, alt }: { src: string; alt: string }) {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <div className="mb-4">
+      <button
+        onClick={() => setExpanded(!expanded)}
+        className="group relative w-full rounded-lg border border-border overflow-hidden bg-muted/30 hover:border-primary/50 transition-colors cursor-pointer"
+      >
+        <img
+          src={src}
+          alt={alt}
+          className={`w-full object-cover transition-all duration-300 ${expanded ? 'max-h-none' : 'max-h-48'}`}
+          loading="lazy"
+        />
+        {!expanded && (
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background/90 to-transparent flex items-end justify-center pb-2">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-primary bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border">
+              <ZoomIn className="h-3 w-3" />
+              Click to expand screenshot
+            </span>
+          </div>
+        )}
+        {expanded && (
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-center pb-2">
+            <span className="text-xs font-medium text-muted-foreground bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border">
+              Click to collapse
+            </span>
+          </div>
+        )}
+      </button>
+    </div>
+  );
+}
 
 function HowToUseContent() {
   return (
@@ -366,6 +421,9 @@ function HowToUseContent() {
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0 pl-[3.5rem]">
+                    {step.screenshot && (
+                      <ScreenshotPreview src={step.screenshot} alt={step.screenshotAlt || step.title} />
+                    )}
                     <ul className="space-y-2">
                       {step.instructions.map((instruction, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
