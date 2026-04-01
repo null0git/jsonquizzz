@@ -150,6 +150,8 @@ const promptBuilderSteps: SubStep[] = [
       'The total question count updates in real time as you adjust.',
     ],
     tip: 'Start with 2-3 question types. Too many different types in one quiz can overwhelm students.',
+    screenshot: promptBuilderStyle,
+    screenshotAlt: 'Prompt Builder Style tab showing Tone & Voice options like Academic, Conversational, Clinical, and Question Styles',
   },
   {
     title: 'Bloom\'s Taxonomy Targeting',
