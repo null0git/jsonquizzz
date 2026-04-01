@@ -386,6 +386,9 @@ function HowToUseContent() {
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0 pl-[3.5rem]">
+                    {step.screenshot && (
+                      <ScreenshotPreview src={step.screenshot} alt={step.screenshotAlt || step.title} />
+                    )}
                     <ul className="space-y-2">
                       {step.instructions.map((instruction, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
