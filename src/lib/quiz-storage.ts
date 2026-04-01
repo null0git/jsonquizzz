@@ -32,7 +32,6 @@ export async function saveQuizForSharing(quiz: unknown): Promise<{ shareId: stri
       shareId,
       quizData: JSON.parse(JSON.stringify(quiz)),
       quizTitle,
-      expiresAt: expiresAt.toISOString(),
     },
   });
 
