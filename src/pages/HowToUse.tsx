@@ -241,6 +241,7 @@ const features: FeatureInfo[] = [
   },
 ];
 
+// Screenshot preview component with expand/collapse
 function ScreenshotPreview({ src, alt }: { src: string; alt: string }) {
   const [expanded, setExpanded] = useState(false);
 
