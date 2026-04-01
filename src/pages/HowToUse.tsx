@@ -36,6 +36,8 @@ interface SubStep {
   icon: React.ReactNode;
   instructions: string[];
   tip?: string;
+  screenshot?: string;
+  screenshotAlt?: string;
 }
 
 // ─── Main workflow steps ───
