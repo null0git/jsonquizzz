@@ -241,6 +241,41 @@ const features: FeatureInfo[] = [
   },
 ];
 
+function ScreenshotPreview({ src, alt }: { src: string; alt: string }) {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <div className="mb-4">
+      <button
+        onClick={() => setExpanded(!expanded)}
+        className="group relative w-full rounded-lg border border-border overflow-hidden bg-muted/30 hover:border-primary/50 transition-colors cursor-pointer"
+      >
+        <img
+          src={src}
+          alt={alt}
+          className={`w-full object-cover transition-all duration-300 ${expanded ? 'max-h-none' : 'max-h-48'}`}
+          loading="lazy"
+        />
+        {!expanded && (
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background/90 to-transparent flex items-end justify-center pb-2">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-primary bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border">
+              <ZoomIn className="h-3 w-3" />
+              Click to expand screenshot
+            </span>
+          </div>
+        )}
+        {expanded && (
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-center pb-2">
+            <span className="text-xs font-medium text-muted-foreground bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border">
+              Click to collapse
+            </span>
+          </div>
+        )}
+      </button>
+    </div>
+  );
+}
+
 function HowToUseContent() {
   return (
     <>
