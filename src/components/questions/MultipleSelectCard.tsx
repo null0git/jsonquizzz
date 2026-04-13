@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle, XCircle, HelpCircle } from 'lucide-react';
 import type { MultipleSelectQuestion, QuestionResult } from '@/types/quiz';
 import { cn } from '@/lib/utils';
+import { MathText } from '@/components/MathText';
 
 interface MultipleSelectCardProps {
   question: MultipleSelectQuestion;
@@ -33,7 +34,6 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
     const correctSet = new Set(question.correctAnswers);
     const selectedSet = new Set(selectedAnswers);
     
-    // Calculate partial credit
     let correctSelections = 0;
     let incorrectSelections = 0;
     
@@ -45,9 +45,6 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
       }
     });
 
-    const missedCorrect = question.correctAnswers.filter(a => !selectedSet.has(a)).length;
-    
-    // Full credit if perfect, partial otherwise
     const isCorrect = correctSelections === question.correctAnswers.length && incorrectSelections === 0;
     const partialScore = Math.max(0, (correctSelections - incorrectSelections) / question.correctAnswers.length);
     const pointsEarned = isCorrect ? question.points : Math.round(partialScore * question.points);
@@ -83,7 +80,7 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
       <CardHeader>
         <div className="flex items-start justify-between gap-4">
           <CardTitle className="text-lg font-medium leading-relaxed">
-            {question.question}
+            <MathText text={question.question} />
           </CardTitle>
           <Badge variant="secondary">{question.points} pts</Badge>
         </div>
@@ -104,7 +101,7 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
 
         {showHint && question.hint && (
           <div className="p-3 bg-muted rounded-lg text-sm">
-            💡 {question.hint}
+            💡 <MathText text={question.hint} />
           </div>
         )}
 
@@ -130,7 +127,7 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
                   disabled={isAnswered}
                   className="pointer-events-none"
                 />
-                <span className="flex-1">{option}</span>
+                <span className="flex-1"><MathText text={option} /></span>
                 {isAnswered && isCorrect && (
                   <CheckCircle className="h-5 w-5 text-green-500" />
                 )}
@@ -156,7 +153,7 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
                 </div>
               )}
             </div>
-            <p className="text-sm text-muted-foreground">{question.explanation}</p>
+            <p className="text-sm text-muted-foreground"><MathText text={question.explanation} /></p>
           </div>
         )}
 

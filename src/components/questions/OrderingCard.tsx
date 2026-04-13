@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle, XCircle, HelpCircle, GripVertical, ArrowUp, ArrowDown } from 'lucide-react';
 import type { OrderingQuestion, QuestionResult } from '@/types/quiz';
 import { cn } from '@/lib/utils';
+import { MathText } from '@/components/MathText';
 
 interface OrderingCardProps {
   question: OrderingQuestion;
@@ -15,7 +16,6 @@ interface OrderingCardProps {
 
 export function OrderingCard({ question, onSubmit, isAnswered, result }: OrderingCardProps) {
   const [items, setItems] = useState<string[]>(() => {
-    // Shuffle items initially
     return [...question.items].sort(() => Math.random() - 0.5);
   });
   const [showHint, setShowHint] = useState(false);
@@ -31,10 +31,7 @@ export function OrderingCard({ question, onSubmit, isAnswered, result }: Orderin
     });
   }, [isAnswered]);
 
-  const handleDragStart = (index: number) => {
-    setDraggedIndex(index);
-  };
-
+  const handleDragStart = (index: number) => { setDraggedIndex(index); };
   const handleDragOver = (e: React.DragEvent, index: number) => {
     e.preventDefault();
     if (draggedIndex !== null && draggedIndex !== index) {
@@ -42,44 +39,28 @@ export function OrderingCard({ question, onSubmit, isAnswered, result }: Orderin
       setDraggedIndex(index);
     }
   };
-
-  const handleDragEnd = () => {
-    setDraggedIndex(null);
-  };
+  const handleDragEnd = () => { setDraggedIndex(null); };
 
   const handleSubmit = () => {
     const isCorrect = items.every((item, index) => item === question.correctOrder[index]);
-    
-    // Calculate partial credit based on items in correct position
     let correctPositions = 0;
     items.forEach((item, index) => {
-      if (item === question.correctOrder[index]) {
-        correctPositions++;
-      }
+      if (item === question.correctOrder[index]) correctPositions++;
     });
 
     const partialScore = correctPositions / items.length;
-    const pointsEarned = isCorrect 
-      ? question.points 
-      : Math.round(partialScore * question.points);
+    const pointsEarned = isCorrect ? question.points : Math.round(partialScore * question.points);
 
     onSubmit({
-      questionId: question.id,
-      isCorrect,
-      pointsEarned,
-      maxPoints: question.points,
-      userAnswer: items,
-      partialScore,
+      questionId: question.id, isCorrect, pointsEarned, maxPoints: question.points,
+      userAnswer: items, partialScore,
     });
   };
 
   const displayItems = isAnswered ? (result?.userAnswer as string[]) : items;
 
   const getItemStyle = (item: string, index: number) => {
-    if (!isAnswered) {
-      return draggedIndex === index ? 'opacity-50 scale-105' : '';
-    }
-    
+    if (!isAnswered) return draggedIndex === index ? 'opacity-50 scale-105' : '';
     const isCorrectPosition = item === question.correctOrder[index];
     return isCorrectPosition 
       ? 'border-green-500 bg-green-50 dark:bg-green-950' 
@@ -91,7 +72,7 @@ export function OrderingCard({ question, onSubmit, isAnswered, result }: Orderin
       <CardHeader>
         <div className="flex items-start justify-between gap-4">
           <CardTitle className="text-lg font-medium leading-relaxed">
-            {question.question}
+            <MathText text={question.question} />
           </CardTitle>
           <Badge variant="secondary">{question.points} pts</Badge>
         </div>
@@ -99,21 +80,13 @@ export function OrderingCard({ question, onSubmit, isAnswered, result }: Orderin
       </CardHeader>
       <CardContent className="space-y-4">
         {question.hint && !isAnswered && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowHint(!showHint)}
-            className="gap-2 text-muted-foreground"
-          >
+          <Button variant="ghost" size="sm" onClick={() => setShowHint(!showHint)} className="gap-2 text-muted-foreground">
             <HelpCircle className="h-4 w-4" />
             {showHint ? 'Hide Hint' : 'Show Hint'}
           </Button>
         )}
-
         {showHint && question.hint && (
-          <div className="p-3 bg-muted rounded-lg text-sm">
-            💡 {question.hint}
-          </div>
+          <div className="p-3 bg-muted rounded-lg text-sm">💡 <MathText text={question.hint} /></div>
         )}
 
         <div className="space-y-2">
@@ -134,31 +107,17 @@ export function OrderingCard({ question, onSubmit, isAnswered, result }: Orderin
                 {!isAnswered && <GripVertical className="h-5 w-5" />}
                 <span className="font-mono text-sm w-6">{index + 1}.</span>
               </div>
-              <span className="flex-1">{item}</span>
-              
+              <span className="flex-1"><MathText text={item} /></span>
               {!isAnswered && (
                 <div className="flex gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => moveItem(index, Math.max(0, index - 1))}
-                    disabled={index === 0}
-                  >
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => moveItem(index, Math.max(0, index - 1))} disabled={index === 0}>
                     <ArrowUp className="h-4 w-4" />
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => moveItem(index, Math.min(items.length - 1, index + 1))}
-                    disabled={index === items.length - 1}
-                  >
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => moveItem(index, Math.min(items.length - 1, index + 1))} disabled={index === items.length - 1}>
                     <ArrowDown className="h-4 w-4" />
                   </Button>
                 </div>
               )}
-              
               {isAnswered && (
                 item === question.correctOrder[index] 
                   ? <CheckCircle className="h-5 w-5 text-green-500" />
@@ -169,33 +128,23 @@ export function OrderingCard({ question, onSubmit, isAnswered, result }: Orderin
         </div>
 
         {isAnswered && result && (
-          <div className={cn(
-            'p-4 rounded-lg',
-            result.isCorrect ? 'bg-green-50 dark:bg-green-950' : 'bg-amber-50 dark:bg-amber-950'
-          )}>
+          <div className={cn('p-4 rounded-lg', result.isCorrect ? 'bg-green-50 dark:bg-green-950' : 'bg-amber-50 dark:bg-amber-950')}>
             <div className="flex items-center gap-2 mb-2">
               {result.isCorrect ? (
-                <>
-                  <CheckCircle className="h-5 w-5 text-green-500" />
-                  <span className="font-medium text-green-700 dark:text-green-400">Perfect Order!</span>
-                </>
+                <><CheckCircle className="h-5 w-5 text-green-500" /><span className="font-medium text-green-700 dark:text-green-400">Perfect Order!</span></>
               ) : (
-                <span className="text-amber-600 dark:text-amber-400 font-medium">
-                  Score: {result.pointsEarned}/{result.maxPoints} pts
-                </span>
+                <span className="text-amber-600 dark:text-amber-400 font-medium">Score: {result.pointsEarned}/{result.maxPoints} pts</span>
               )}
             </div>
             <div className="text-sm text-muted-foreground mb-2">
               Correct order: {question.correctOrder.join(' → ')}
             </div>
-            <p className="text-sm text-muted-foreground">{question.explanation}</p>
+            <p className="text-sm text-muted-foreground"><MathText text={question.explanation} /></p>
           </div>
         )}
 
         {!isAnswered && (
-          <Button onClick={handleSubmit} className="w-full">
-            Submit Answer
-          </Button>
+          <Button onClick={handleSubmit} className="w-full">Submit Answer</Button>
         )}
       </CardContent>
     </Card>

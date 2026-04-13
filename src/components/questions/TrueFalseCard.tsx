@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Lightbulb, CheckCircle2, XCircle } from 'lucide-react';
 import type { TrueFalseQuestion, QuestionResult } from '@/types/quiz';
 import { cn } from '@/lib/utils';
+import { MathText } from '@/components/MathText';
 
 interface TrueFalseCardProps {
   question: TrueFalseQuestion;
@@ -62,7 +63,7 @@ export function TrueFalseCard({ question, onSubmit, isAnswered, result }: TrueFa
       <CardHeader>
         <div className="flex items-start justify-between">
           <CardTitle className="text-lg font-medium leading-relaxed">
-            {question.question}
+            <MathText text={question.question} />
           </CardTitle>
           <span className="text-sm text-muted-foreground whitespace-nowrap ml-4">
             {question.points} pts
@@ -84,7 +85,7 @@ export function TrueFalseCard({ question, onSubmit, isAnswered, result }: TrueFa
         
         {showHint && question.hint && !isAnswered && (
           <div className="p-3 bg-accent rounded-lg text-sm">
-            💡 {question.hint}
+            💡 <MathText text={question.hint} />
           </div>
         )}
 
@@ -126,7 +127,7 @@ export function TrueFalseCard({ question, onSubmit, isAnswered, result }: TrueFa
 
             <div className="p-4 bg-accent rounded-lg border-l-4 border-primary">
               <p className="text-sm font-medium mb-1">Explanation:</p>
-              <p className="text-sm text-muted-foreground">{question.explanation}</p>
+              <p className="text-sm text-muted-foreground"><MathText text={question.explanation} /></p>
             </div>
           </div>
         )}

@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { CheckCircle, XCircle, HelpCircle } from 'lucide-react';
 import type { FillInBlankQuestion, QuestionResult } from '@/types/quiz';
 import { cn } from '@/lib/utils';
+import { MathText } from '@/components/MathText';
 
 interface FillInBlankCardProps {
   question: FillInBlankQuestion;
@@ -54,7 +55,6 @@ export function FillInBlankCard({ question, onSubmit, isAnswered, result }: Fill
     });
   };
 
-  // Parse question text and split by blanks (marked with ___)
   const renderQuestion = () => {
     const parts = question.question.split(/_{3,}/);
     
@@ -62,7 +62,7 @@ export function FillInBlankCard({ question, onSubmit, isAnswered, result }: Fill
       <div className="flex flex-wrap items-center gap-2 text-lg">
         {parts.map((part, index) => (
           <span key={index} className="inline-flex items-center gap-2">
-            {part}
+            <MathText text={part} />
             {index < parts.length - 1 && (
               <span className="inline-block min-w-[120px]">
                 {renderBlankInput(index)}
@@ -80,7 +80,6 @@ export function FillInBlankCard({ question, onSubmit, isAnswered, result }: Fill
     const isCorrect = isAnswered && userAnswer?.toLowerCase().trim() === blank.correctAnswer.toLowerCase().trim();
 
     if (blank.options && blank.options.length > 0) {
-      // Dropdown select
       return (
         <Select
           value={userAnswer || ''}
@@ -99,7 +98,7 @@ export function FillInBlankCard({ question, onSubmit, isAnswered, result }: Fill
           <SelectContent>
             {blank.options.map((option, optIndex) => (
               <SelectItem key={optIndex} value={option}>
-                {option}
+                <MathText text={option} />
               </SelectItem>
             ))}
           </SelectContent>
@@ -107,7 +106,6 @@ export function FillInBlankCard({ question, onSubmit, isAnswered, result }: Fill
       );
     }
 
-    // Text input
     return (
       <Input
         value={userAnswer || ''}
@@ -146,7 +144,7 @@ export function FillInBlankCard({ question, onSubmit, isAnswered, result }: Fill
 
         {showHint && question.hint && (
           <div className="p-3 bg-muted rounded-lg text-sm">
-            💡 {question.hint}
+            💡 <MathText text={question.hint} />
           </div>
         )}
 
@@ -174,7 +172,7 @@ export function FillInBlankCard({ question, onSubmit, isAnswered, result }: Fill
             <div className="text-sm text-muted-foreground mb-2">
               Correct answers: {question.blanks.map(b => b.correctAnswer).join(', ')}
             </div>
-            <p className="text-sm text-muted-foreground">{question.explanation}</p>
+            <p className="text-sm text-muted-foreground"><MathText text={question.explanation} /></p>
           </div>
         )}
 
