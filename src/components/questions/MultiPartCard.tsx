@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { CheckCircle, XCircle, HelpCircle, Layers } from 'lucide-react';
 import type { MultiPartQuestion, QuestionResult, SubQuestion } from '@/types/quiz';
 import { cn } from '@/lib/utils';
+import { MathText } from '@/components/MathText';
 
 interface MultiPartCardProps {
   question: MultiPartQuestion;
@@ -28,105 +29,56 @@ export function MultiPartCard({ question, onSubmit, isAnswered, result }: MultiP
 
   const handleAnswerChange = (subQuestionId: string, value: string) => {
     if (isAnswered) return;
-    setAnswers(prev => 
-      prev.map(a => a.questionId === subQuestionId ? { ...a, answer: value } : a)
-    );
+    setAnswers(prev => prev.map(a => a.questionId === subQuestionId ? { ...a, answer: value } : a));
   };
 
-  const getAnswer = (subQuestionId: string) => {
-    return answers.find(a => a.questionId === subQuestionId)?.answer || '';
-  };
+  const getAnswer = (subQuestionId: string) => answers.find(a => a.questionId === subQuestionId)?.answer || '';
 
   const handleSubmit = () => {
     if (answers.some(a => !a.answer)) return;
-
     let correctCount = 0;
     let earnedPoints = 0;
-
     question.subQuestions.forEach(sq => {
-      const userAnswer = getAnswer(sq.id);
-      if (userAnswer === sq.correctAnswer) {
-        correctCount++;
-        earnedPoints += sq.points;
-      }
+      if (getAnswer(sq.id) === sq.correctAnswer) { correctCount++; earnedPoints += sq.points; }
     });
-
     const isCorrect = correctCount === question.subQuestions.length;
-
-    onSubmit({
-      questionId: question.id,
-      isCorrect,
-      pointsEarned: earnedPoints,
-      maxPoints: question.points,
-      userAnswer: answers,
-      partialScore: correctCount / question.subQuestions.length,
-    });
+    onSubmit({ questionId: question.id, isCorrect, pointsEarned: earnedPoints, maxPoints: question.points, userAnswer: answers, partialScore: correctCount / question.subQuestions.length });
   };
 
   const getSubmittedAnswer = (subQuestionId: string) => {
     if (!result) return '';
-    const submittedAnswers = result.userAnswer as SubQuestionAnswer[];
-    return submittedAnswers?.find(a => a.questionId === subQuestionId)?.answer || '';
+    return (result.userAnswer as SubQuestionAnswer[])?.find(a => a.questionId === subQuestionId)?.answer || '';
   };
 
   const renderSubQuestion = (sq: SubQuestion, index: number) => {
     const currentAnswer = isAnswered ? getSubmittedAnswer(sq.id) : getAnswer(sq.id);
-    const isSubCorrect = isAnswered && currentAnswer === sq.correctAnswer;
-
     return (
       <div key={sq.id} className="space-y-3 p-4 bg-muted/30 rounded-lg border">
         <div className="flex items-start justify-between gap-2">
-          <h4 className="font-medium">
-            Part {String.fromCharCode(65 + index)}: {sq.question}
-          </h4>
-          <Badge variant="outline" className="text-xs shrink-0">
-            {sq.points} pts
-          </Badge>
+          <h4 className="font-medium">Part {String.fromCharCode(65 + index)}: <MathText text={sq.question} /></h4>
+          <Badge variant="outline" className="text-xs shrink-0">{sq.points} pts</Badge>
         </div>
-
-        <RadioGroup
-          value={currentAnswer}
-          onValueChange={(value) => handleAnswerChange(sq.id, value)}
-          disabled={isAnswered}
-          className="space-y-2"
-        >
+        <RadioGroup value={currentAnswer} onValueChange={(value) => handleAnswerChange(sq.id, value)} disabled={isAnswered} className="space-y-2">
           {sq.options.map((option, optIndex) => {
             const isSelected = currentAnswer === option;
             const isCorrectOption = option === sq.correctAnswer;
-            
             return (
-              <div 
-                key={optIndex}
-                className={cn(
-                  'flex items-center gap-3 p-3 rounded-lg border transition-all',
-                  !isAnswered && isSelected && 'border-primary bg-primary/10',
-                  !isAnswered && !isSelected && 'hover:bg-muted/50',
-                  isAnswered && isCorrectOption && 'border-green-500 bg-green-50 dark:bg-green-950',
-                  isAnswered && isSelected && !isCorrectOption && 'border-red-500 bg-red-50 dark:bg-red-950'
-                )}
-              >
+              <div key={optIndex} className={cn('flex items-center gap-3 p-3 rounded-lg border transition-all',
+                !isAnswered && isSelected && 'border-primary bg-primary/10',
+                !isAnswered && !isSelected && 'hover:bg-muted/50',
+                isAnswered && isCorrectOption && 'border-green-500 bg-green-50 dark:bg-green-950',
+                isAnswered && isSelected && !isCorrectOption && 'border-red-500 bg-red-50 dark:bg-red-950'
+              )}>
                 <RadioGroupItem value={option} id={`${sq.id}-${optIndex}`} />
-                <Label 
-                  htmlFor={`${sq.id}-${optIndex}`}
-                  className="flex-1 cursor-pointer"
-                >
-                  {option}
-                </Label>
-                {isAnswered && isCorrectOption && (
-                  <CheckCircle className="h-4 w-4 text-green-500" />
-                )}
-                {isAnswered && isSelected && !isCorrectOption && (
-                  <XCircle className="h-4 w-4 text-red-500" />
-                )}
+                <Label htmlFor={`${sq.id}-${optIndex}`} className="flex-1 cursor-pointer"><MathText text={option} /></Label>
+                {isAnswered && isCorrectOption && <CheckCircle className="h-4 w-4 text-green-500" />}
+                {isAnswered && isSelected && !isCorrectOption && <XCircle className="h-4 w-4 text-red-500" />}
               </div>
             );
           })}
         </RadioGroup>
-
         {isAnswered && sq.explanation && (
-          <p className="text-sm text-muted-foreground pl-2 border-l-2 border-primary/30">
-            {sq.explanation}
-          </p>
+          <p className="text-sm text-muted-foreground pl-2 border-l-2 border-primary/30"><MathText text={sq.explanation} /></p>
         )}
       </div>
     );
@@ -145,59 +97,35 @@ export function MultiPartCard({ question, onSubmit, isAnswered, result }: MultiP
       </CardHeader>
       <CardContent className="space-y-6">
         {question.hint && !isAnswered && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowHint(!showHint)}
-            className="gap-2 text-muted-foreground"
-          >
-            <HelpCircle className="h-4 w-4" />
-            {showHint ? 'Hide Hint' : 'Show Hint'}
+          <Button variant="ghost" size="sm" onClick={() => setShowHint(!showHint)} className="gap-2 text-muted-foreground">
+            <HelpCircle className="h-4 w-4" />{showHint ? 'Hide Hint' : 'Show Hint'}
           </Button>
         )}
-
         {showHint && question.hint && (
-          <div className="p-3 bg-muted rounded-lg text-sm">
-            💡 {question.hint}
-          </div>
+          <div className="p-3 bg-muted rounded-lg text-sm">💡 <MathText text={question.hint} /></div>
         )}
 
-        <p className="text-lg">{question.question}</p>
+        <p className="text-lg"><MathText text={question.question} /></p>
 
-        {/* Sub-questions */}
         <div className="space-y-4">
           {question.subQuestions.map((sq, index) => renderSubQuestion(sq, index))}
         </div>
 
         {isAnswered && result && (
-          <div className={cn(
-            'p-4 rounded-lg',
-            result.isCorrect ? 'bg-green-50 dark:bg-green-950' : 'bg-amber-50 dark:bg-amber-950'
-          )}>
+          <div className={cn('p-4 rounded-lg', result.isCorrect ? 'bg-green-50 dark:bg-green-950' : 'bg-amber-50 dark:bg-amber-950')}>
             <div className="flex items-center gap-2 mb-2">
               {result.isCorrect ? (
-                <>
-                  <CheckCircle className="h-5 w-5 text-green-500" />
-                  <span className="font-medium text-green-700 dark:text-green-400">All Parts Correct!</span>
-                </>
+                <><CheckCircle className="h-5 w-5 text-green-500" /><span className="font-medium text-green-700 dark:text-green-400">All Parts Correct!</span></>
               ) : (
-                <span className="text-amber-600 dark:text-amber-400 font-medium">
-                  Total Score: {result.pointsEarned}/{result.maxPoints} pts
-                </span>
+                <span className="text-amber-600 dark:text-amber-400 font-medium">Total Score: {result.pointsEarned}/{result.maxPoints} pts</span>
               )}
             </div>
-            <p className="text-sm text-muted-foreground">{question.explanation}</p>
+            <p className="text-sm text-muted-foreground"><MathText text={question.explanation} /></p>
           </div>
         )}
 
         {!isAnswered && (
-          <Button 
-            onClick={handleSubmit} 
-            className="w-full"
-            disabled={answers.some(a => !a.answer)}
-          >
-            Submit All Parts
-          </Button>
+          <Button onClick={handleSubmit} className="w-full" disabled={answers.some(a => !a.answer)}>Submit All Parts</Button>
         )}
       </CardContent>
     </Card>

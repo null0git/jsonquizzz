@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Lightbulb, CheckCircle2, XCircle } from 'lucide-react';
 import type { MultipleChoiceQuestion, QuestionResult } from '@/types/quiz';
 import { cn } from '@/lib/utils';
+import { MathText } from '@/components/MathText';
 
 interface MultipleChoiceCardProps {
   question: MultipleChoiceQuestion;
@@ -36,7 +37,7 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
       <CardHeader>
         <div className="flex items-start justify-between">
           <CardTitle className="text-lg font-medium leading-relaxed">
-            {question.question}
+            <MathText text={question.question} />
           </CardTitle>
           <span className="text-sm text-muted-foreground whitespace-nowrap ml-4">
             {question.points} pts
@@ -58,7 +59,7 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
         
         {showHint && question.hint && !isAnswered && (
           <div className="p-3 bg-accent rounded-lg text-sm">
-            💡 {question.hint}
+            💡 <MathText text={question.hint} />
           </div>
         )}
 
@@ -90,7 +91,7 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
                   htmlFor={`option-${index}`} 
                   className="flex-1 cursor-pointer"
                 >
-                  {option}
+                  <MathText text={option} />
                 </Label>
                 {isAnswered && isCorrectOption && (
                   <CheckCircle2 className="h-5 w-5 text-green-600" />
@@ -136,13 +137,13 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
 
             {!result?.isCorrect && question.optionFeedback?.[result?.userAnswer as string] && (
               <div className="p-3 bg-muted rounded-lg text-sm">
-                <strong>Why this is wrong:</strong> {question.optionFeedback[result?.userAnswer as string]}
+                <strong>Why this is wrong:</strong> <MathText text={question.optionFeedback[result?.userAnswer as string]} />
               </div>
             )}
 
             <div className="p-4 bg-accent rounded-lg border-l-4 border-primary">
               <p className="text-sm font-medium mb-1">Explanation:</p>
-              <p className="text-sm text-muted-foreground">{question.explanation}</p>
+              <p className="text-sm text-muted-foreground"><MathText text={question.explanation} /></p>
             </div>
           </div>
         )}

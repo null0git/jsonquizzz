@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Lightbulb, CheckCircle2, XCircle, GripVertical } from 'lucide-react';
 import type { MatchingQuestion, QuestionResult } from '@/types/quiz';
 import { cn } from '@/lib/utils';
+import { MathText } from '@/components/MathText';
 
 interface MatchingCardProps {
   question: MatchingQuestion;
@@ -20,11 +21,9 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
   const leftItems = useMemo(() => Object.keys(question.pairs), [question.pairs]);
   const rightItems = useMemo(() => {
     const items = Object.values(question.pairs);
-    // Shuffle the right items
     return [...items].sort(() => Math.random() - 0.5);
   }, [question.pairs]);
 
-  // Initialize empty matches
   useEffect(() => {
     if (!isAnswered) {
       const initial: Record<string, string> = {};
@@ -38,7 +37,6 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
   const handleMatch = (leftItem: string, rightItem: string) => {
     setUserMatches(prev => {
       const updated = { ...prev };
-      // If another row already has this value, clear it (swap logic)
       const existingKey = Object.keys(updated).find(
         key => key !== leftItem && updated[key] === rightItem
       );
@@ -57,7 +55,6 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
   const handleSubmit = () => {
     if (!allMatched) return;
 
-    // Check if all matches are correct
     const isCorrect = leftItems.every(
       leftItem => userMatches[leftItem] === question.pairs[leftItem]
     );
@@ -77,16 +74,12 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
     return userAnswer === question.pairs[leftItem] ? 'correct' : 'incorrect';
   };
 
-  const getUsedRightItems = useMemo(() => {
-    return new Set(Object.values(userMatches).filter(v => v !== ''));
-  }, [userMatches]);
-
   return (
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
         <div className="flex items-start justify-between">
           <CardTitle className="text-lg font-medium leading-relaxed">
-            {question.question}
+            <MathText text={question.question} />
           </CardTitle>
           <span className="text-sm text-muted-foreground whitespace-nowrap ml-4">
             {question.points} pts
@@ -108,7 +101,7 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
         
         {showHint && question.hint && !isAnswered && (
           <div className="p-3 bg-accent rounded-lg text-sm">
-            💡 {question.hint}
+            💡 <MathText text={question.hint} />
           </div>
         )}
 
@@ -130,7 +123,7 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
                 )}
               >
                 <GripVertical className="h-4 w-4 text-muted-foreground" />
-                <div className="flex-1 font-medium">{leftItem}</div>
+                <div className="flex-1 font-medium"><MathText text={leftItem} /></div>
                 <div className="text-muted-foreground">→</div>
                 <div className="flex-1">
                   {isAnswered ? (
@@ -140,7 +133,7 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
                         matchStatus === 'correct' && "border-green-400",
                         matchStatus === 'incorrect' && "border-red-400"
                       )}>
-                        {displayValue || 'Not matched'}
+                        {displayValue ? <MathText text={displayValue} /> : 'Not matched'}
                       </span>
                       {matchStatus === 'correct' && (
                         <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0" />
@@ -149,7 +142,7 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
                         <div className="flex items-center gap-1 shrink-0">
                           <XCircle className="h-5 w-5 text-red-600" />
                           <span className="text-xs text-green-600 font-medium">
-                            ({question.pairs[leftItem]})
+                            (<MathText text={question.pairs[leftItem]} />)
                           </span>
                         </div>
                       )}
@@ -168,7 +161,7 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
                             key={rightItem} 
                             value={rightItem}
                           >
-                            {rightItem}
+                            <MathText text={rightItem} />
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -213,7 +206,7 @@ export function MatchingCard({ question, onSubmit, isAnswered, result }: Matchin
 
             <div className="p-4 bg-accent rounded-lg border-l-4 border-primary">
               <p className="text-sm font-medium mb-1">Explanation:</p>
-              <p className="text-sm text-muted-foreground">{question.explanation}</p>
+              <p className="text-sm text-muted-foreground"><MathText text={question.explanation} /></p>
             </div>
           </div>
         )}
