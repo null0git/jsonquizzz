@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Lightbulb, CheckCircle2, XCircle, Keyboard, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import type { CrosswordQuestion, QuestionResult, CrosswordClue } from '@/types/quiz';
 import { cn } from '@/lib/utils';
+import { MathText } from '@/components/MathText';
 
 interface CrosswordCardProps {
   question: CrosswordQuestion;
@@ -339,7 +340,7 @@ export function CrosswordCard({ question, onSubmit, isAnswered, result }: Crossw
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="space-y-1">
-            <CardTitle className="text-lg">{question.question}</CardTitle>
+            <CardTitle className="text-lg"><MathText text={question.question} /></CardTitle>
             <div className="flex items-center gap-2">
               <Badge variant="outline">{question.points} points</Badge>
               <Badge variant="secondary" className="gap-1">
@@ -519,7 +520,7 @@ export function CrosswordCard({ question, onSubmit, isAnswered, result }: Crossw
                       }
                     }}
                   >
-                    <span className="font-medium">{clue.id.replace(/\D/g, '')}.</span> {clue.clue}
+                    <span className="font-medium">{clue.id.replace(/\D/g, '')}.</span> <MathText text={clue.clue} />
                   </li>
                 ))}
               </ul>
@@ -554,7 +555,7 @@ export function CrosswordCard({ question, onSubmit, isAnswered, result }: Crossw
                       }
                     }}
                   >
-                    <span className="font-medium">{clue.id.replace(/\D/g, '')}.</span> {clue.clue}
+                    <span className="font-medium">{clue.id.replace(/\D/g, '')}.</span> <MathText text={clue.clue} />
                   </li>
                 ))}
               </ul>
@@ -591,7 +592,7 @@ export function CrosswordCard({ question, onSubmit, isAnswered, result }: Crossw
                 Accuracy: {Math.round(result.partialScore * 100)}% • Incorrect letters are shown in small text
               </p>
             )}
-            <p className="text-sm text-muted-foreground">{question.explanation}</p>
+            <p className="text-sm text-muted-foreground"><MathText text={question.explanation} /></p>
           </div>
         )}
       </CardContent>
