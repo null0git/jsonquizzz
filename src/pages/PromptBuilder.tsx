@@ -146,6 +146,7 @@ function PromptBuilderContent() {
   const [includeCommonMistakes, setIncludeCommonMistakes] = useState(true);
   const [includeReferences, setIncludeReferences] = useState(false);
   const [includeFormulas, setIncludeFormulas] = useState(false);
+  const [useMathLatex, setUseMathLatex] = useState(false);
   
   // New: Accessibility & Inclusivity
   const [avoidCulturalBias, setAvoidCulturalBias] = useState(true);
@@ -450,7 +451,7 @@ ${includeOptionFeedback ? '3. For MCQ types, include optionFeedback explaining w
 5. Ensure all correct answers are unambiguous and factually accurate
 6. Use real-world examples and scenarios when possible
 7. For matching/ordering, include enough items to be challenging but fair
-8. ${explanationNote}${includeCommonMistakes ? '\n9. In explanations, mention common mistakes students make' : ''}${includeReferences ? '\n10. Include source references or page numbers in explanations where applicable' : ''}${includeFormulas ? '\n11. Include relevant formulas or equations in hints where applicable' : ''}${includeMediaRefs ? '\n12. Include imageUrl placeholders (use descriptive URLs like "https://example.com/diagram-of-[topic].png") for visual questions' : ''}${additionalSection}${accessibilitySection}
+8. ${explanationNote}${includeCommonMistakes ? '\n9. In explanations, mention common mistakes students make' : ''}${includeReferences ? '\n10. Include source references or page numbers in explanations where applicable' : ''}${includeFormulas ? '\n11. Include relevant formulas or equations in hints where applicable' : ''}${useMathLatex ? '\n12. **MATH RENDERING**: Wrap ALL mathematical expressions in LaTeX delimiters. Use $...$ for inline math (e.g. $x^2 + y^2 = z^2$) and $$...$$ for block/display math (e.g. $$\\\\int_0^1 x^2 dx$$). Use LaTeX commands: \\\\frac{a}{b} for fractions, \\\\sqrt{x} for roots, \\\\sum, \\\\int, \\\\lim, \\\\alpha, \\\\beta, \\\\infty, \\\\neq, \\\\le, \\\\ge, \\\\begin{bmatrix}...\\\\end{bmatrix} for matrices. Apply this to question text, options, hints, and explanations.' : ''}${includeMediaRefs ? `\n${useMathLatex ? '13' : '12'}. Include imageUrl placeholders (use descriptive URLs like "https://example.com/diagram-of-[topic].png") for visual questions` : ''}${additionalSection}${accessibilitySection}
 
 ## Output JSON Structure
 
@@ -478,7 +479,7 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
       pointsPerQuestion, bloomLevels, learningObjectives, additionalInstructions,
       tone, questionStyles, distractorStrategy, mcqOptionsCount, includeMediaRefs,
       scenarioLength, sourceContext, textbookRef, curriculumStandard, answerLength,
-      explanationStyle, includeCommonMistakes, includeReferences, includeFormulas,
+      explanationStyle, includeCommonMistakes, includeReferences, includeFormulas, useMathLatex,
       avoidCulturalBias, genderNeutral, readabilityLevel, avoidNegativeQuestions,
       questionDistribution]);
 
@@ -510,6 +511,7 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
     setIncludeCommonMistakes(true);
     setIncludeReferences(false);
     setIncludeFormulas(false);
+    setUseMathLatex(false);
     setAvoidCulturalBias(true);
     setGenderNeutral(true);
     setReadabilityLevel('standard');
@@ -1076,6 +1078,13 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
                         <div className="flex items-center justify-between">
                           <Label className="text-xs">Include Formulas in Hints</Label>
                           <Switch checked={includeFormulas} onCheckedChange={setIncludeFormulas} />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <Label className="text-xs">Use Math/LaTeX Rendering</Label>
+                            <p className="text-[10px] text-muted-foreground">Wrap expressions in $...$ or $$...$$</p>
+                          </div>
+                          <Switch checked={useMathLatex} onCheckedChange={setUseMathLatex} />
                         </div>
                       </div>
                     </CardContent>
