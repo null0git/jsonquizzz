@@ -239,6 +239,92 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
   ]
 }`;
 
+  const mathSampleJson = `{
+  "quizId": "math-demo-1",
+  "title": "Math Rendering Demo",
+  "mode": "practice",
+  "settings": { "showHints": true, "instantFeedback": true },
+  "sections": [
+    {
+      "type": "multiple_choice_single",
+      "title": "Algebra & Calculus",
+      "questions": [
+        {
+          "id": "math1",
+          "question": "Solve for $x$: $x^2 - 5x + 6 = 0$",
+          "options": ["$x = 2$ or $x = 3$", "$x = 1$ or $x = 6$", "$x = -2$ or $x = -3$", "$x = 0$ or $x = 5$"],
+          "correctAnswer": "$x = 2$ or $x = 3$",
+          "hint": "Factor the quadratic: $(x - a)(x - b) = 0$",
+          "explanation": "Factoring gives $(x-2)(x-3)=0$, so $x=2$ or $x=3$.",
+          "points": 10
+        },
+        {
+          "id": "math2",
+          "question": "Evaluate: $$\\\\int_0^1 2x \\\\, dx$$",
+          "options": ["$0$", "$1$", "$2$", "$\\\\frac{1}{2}$"],
+          "correctAnswer": "$1$",
+          "hint": "Use the power rule: $\\\\int x^n dx = \\\\frac{x^{n+1}}{n+1}$",
+          "explanation": "$$\\\\int_0^1 2x \\\\, dx = [x^2]_0^1 = 1 - 0 = 1$$",
+          "points": 10
+        },
+        {
+          "id": "math3",
+          "question": "What is $\\\\lim_{x \\\\to 0} \\\\frac{\\\\sin x}{x}$?",
+          "options": ["$0$", "$1$", "$\\\\infty$", "Undefined"],
+          "correctAnswer": "$1$",
+          "hint": "This is a famous limit. Try L'Hôpital's rule.",
+          "explanation": "By L'Hôpital's rule: $\\\\lim_{x \\\\to 0} \\\\frac{\\\\sin x}{x} = \\\\lim_{x \\\\to 0} \\\\frac{\\\\cos x}{1} = 1$",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "title": "Calculations",
+      "questions": [
+        {
+          "id": "math4",
+          "question": "Calculate: $\\\\frac{d}{dx}(3x^3 + 2x)$ at $x = 1$",
+          "correctAnswer": 11,
+          "tolerance": 0,
+          "hint": "Find $f'(x) = 9x^2 + 2$, then substitute $x=1$",
+          "explanation": "$f'(x) = 9x^2 + 2$. At $x=1$: $f'(1) = 9(1)^2 + 2 = 11$",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "title": "True or False",
+      "questions": [
+        {
+          "id": "math5",
+          "question": "The determinant of $\\\\begin{bmatrix} 1 & 2 \\\\\\\\ 3 & 4 \\\\end{bmatrix}$ is $-2$.",
+          "correctAnswer": true,
+          "hint": "For a $2 \\\\times 2$ matrix, det $= ad - bc$",
+          "explanation": "det $= (1)(4) - (2)(3) = 4 - 6 = -2$. Correct!",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "type": "short_answer",
+      "title": "Short Answer",
+      "questions": [
+        {
+          "id": "math6",
+          "question": "Simplify: $\\\\sqrt{50}$. Write your answer in the form $a\\\\sqrt{b}$.",
+          "correctAnswers": ["5\\u221a2", "5sqrt(2)"],
+          "caseSensitive": false,
+          "hint": "$50 = 25 \\\\times 2$",
+          "explanation": "$\\\\sqrt{50} = \\\\sqrt{25 \\\\times 2} = 5\\\\sqrt{2}$",
+          "points": 10
+        }
+      ]
+    }
+  ]
+}`;
+
   return (
     <div className="min-h-screen bg-background p-4 md:p-8 transition-colors duration-300">
       <div className="max-w-4xl mx-auto space-y-6">
