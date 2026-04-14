@@ -415,9 +415,10 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="basic" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="basic">Basic Types</TabsTrigger>
                 <TabsTrigger value="advanced">Advanced Types</TabsTrigger>
+                <TabsTrigger value="math">Math / LaTeX</TabsTrigger>
               </TabsList>
               <TabsContent value="basic" className="space-y-4">
                 <div className="relative">
@@ -461,6 +462,28 @@ export function JsonInput({ onQuizLoad }: JsonInputProps) {
                   onClick={() => setJsonInput(advancedSampleJson)}
                 >
                   Use Advanced Sample
+                </Button>
+              </TabsContent>
+              <TabsContent value="math" className="space-y-4">
+                <div className="relative">
+                  <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-xs max-h-[400px]">
+                    {mathSampleJson}
+                  </pre>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="absolute top-2 right-2"
+                    onClick={() => handleCopy(mathSampleJson)}
+                  >
+                    {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  </Button>
+                </div>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setJsonInput(mathSampleJson)}
+                >
+                  Use Math Sample
                 </Button>
               </TabsContent>
             </Tabs>
