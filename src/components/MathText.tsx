@@ -1,16 +1,85 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import { Copy, Check } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 
-interface MathTextProps {
+interface RichTextProps {
   text: string;
   className?: string;
   as?: 'span' | 'p' | 'div';
 }
 
-// Regex to match $$...$$ (block) and $...$ (inline) math
+// Match fenced code blocks: ```lang\ncode\n``` (lang is optional)
+const CODE_BLOCK_REGEX = /```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g;
+// Match inline code: `code` (single backticks, not triple)
+const INLINE_CODE_REGEX = /`([^`\n]+)`/g;
 const BLOCK_MATH_REGEX = /\$\$([\s\S]+?)\$\$/g;
-const INLINE_MATH_REGEX = /\$([^\$\n]+?)\$/g;
+const INLINE_MATH_REGEX = /\$([^$\n]+?)\$/g;
+
+type Segment =
+  | { kind: 'text'; value: string }
+  | { kind: 'code'; lang: string; value: string }
+  | { kind: 'inline-code'; value: string };
+
+function splitCodeSegments(text: string): Segment[] {
+  const segments: Segment[] = [];
+  let lastIndex = 0;
+  const matches: Array<{ start: number; end: number; seg: Segment }> = [];
+
+  // First pass: fenced blocks
+  let m: RegExpExecArray | null;
+  CODE_BLOCK_REGEX.lastIndex = 0;
+  while ((m = CODE_BLOCK_REGEX.exec(text)) !== null) {
+    matches.push({
+      start: m.index,
+      end: m.index + m[0].length,
+      seg: { kind: 'code', lang: (m[1] || 'text').toLowerCase(), value: m[2].replace(/\n$/, '') },
+    });
+  }
+
+  // Build text + code segments first
+  matches.sort((a, b) => a.start - b.start);
+  const intermediate: Segment[] = [];
+  for (const match of matches) {
+    if (match.start > lastIndex) {
+      intermediate.push({ kind: 'text', value: text.slice(lastIndex, match.start) });
+    }
+    intermediate.push(match.seg);
+    lastIndex = match.end;
+  }
+  if (lastIndex < text.length) {
+    intermediate.push({ kind: 'text', value: text.slice(lastIndex) });
+  }
+  if (intermediate.length === 0) {
+    intermediate.push({ kind: 'text', value: text });
+  }
+
+  // Second pass: split inline code in text segments
+  for (const seg of intermediate) {
+    if (seg.kind !== 'text') {
+      segments.push(seg);
+      continue;
+    }
+    let inlineLastIndex = 0;
+    let im: RegExpExecArray | null;
+    INLINE_CODE_REGEX.lastIndex = 0;
+    while ((im = INLINE_CODE_REGEX.exec(seg.value)) !== null) {
+      if (im.index > inlineLastIndex) {
+        segments.push({ kind: 'text', value: seg.value.slice(inlineLastIndex, im.index) });
+      }
+      segments.push({ kind: 'inline-code', value: im[1] });
+      inlineLastIndex = im.index + im[0].length;
+    }
+    if (inlineLastIndex < seg.value.length) {
+      segments.push({ kind: 'text', value: seg.value.slice(inlineLastIndex) });
+    }
+  }
+
+  return segments;
+}
 
 function renderKatex(latex: string, displayMode: boolean): string {
   try {
@@ -25,43 +94,148 @@ function renderKatex(latex: string, displayMode: boolean): string {
   }
 }
 
-function containsMath(text: string): boolean {
-  return text.includes('$');
+function renderMathToHtml(text: string): string {
+  if (!text.includes('$')) return escapeHtml(text);
+  // Process math, escape the rest
+  const parts: string[] = [];
+  let lastIndex = 0;
+  const all: Array<{ start: number; end: number; html: string }> = [];
+
+  let m: RegExpExecArray | null;
+  BLOCK_MATH_REGEX.lastIndex = 0;
+  while ((m = BLOCK_MATH_REGEX.exec(text)) !== null) {
+    all.push({ start: m.index, end: m.index + m[0].length, html: renderKatex(m[1].trim(), true) });
+  }
+  // Avoid overlapping with block math
+  INLINE_MATH_REGEX.lastIndex = 0;
+  while ((m = INLINE_MATH_REGEX.exec(text)) !== null) {
+    const start = m.index;
+    const end = start + m[0].length;
+    const overlaps = all.some((a) => start < a.end && end > a.start);
+    if (!overlaps) {
+      all.push({ start, end, html: renderKatex(m[1].trim(), false) });
+    }
+  }
+  all.sort((a, b) => a.start - b.start);
+
+  for (const seg of all) {
+    if (seg.start > lastIndex) {
+      parts.push(escapeHtml(text.slice(lastIndex, seg.start)));
+    }
+    parts.push(seg.html);
+    lastIndex = seg.end;
+  }
+  if (lastIndex < text.length) parts.push(escapeHtml(text.slice(lastIndex)));
+  return parts.join('');
 }
 
-function processText(text: string): string {
-  if (!containsMath(text)) return '';
-
-  // Replace block math first, then inline
-  let result = text.replace(BLOCK_MATH_REGEX, (_, latex) => {
-    return renderKatex(latex.trim(), true);
-  });
-
-  result = result.replace(INLINE_MATH_REGEX, (_, latex) => {
-    return renderKatex(latex.trim(), false);
-  });
-
-  return result;
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 }
 
-export function MathText({ text, className, as: Tag = 'span' }: MathTextProps) {
-  const processed = useMemo(() => {
-    if (!text) return null;
-    if (!containsMath(text)) return null;
-    return processText(text);
+function CodeBlock({ lang, value }: { lang: string; value: string }) {
+  const { isDark } = useTheme();
+  const [copied, setCopied] = useState(false);
+  const displayLang = lang === 'text' ? 'plaintext' : lang;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  return (
+    <div className="relative my-3 rounded-lg overflow-hidden border bg-muted/30 group">
+      <div className="flex items-center justify-between px-3 py-1 border-b bg-muted/50 text-xs">
+        <span className="font-mono text-muted-foreground uppercase tracking-wide">{displayLang}</span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+          aria-label="Copy code"
+        >
+          {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+          <span>{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+      <div className="overflow-x-auto text-sm">
+        <SyntaxHighlighter
+          language={displayLang}
+          style={isDark ? oneDark : oneLight}
+          customStyle={{
+            margin: 0,
+            padding: '0.75rem 1rem',
+            background: 'transparent',
+            fontSize: '0.85rem',
+          }}
+          codeTagProps={{ style: { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' } }}
+          PreTag="div"
+        >
+          {value}
+        </SyntaxHighlighter>
+      </div>
+    </div>
+  );
+}
+
+function MathSpan({ text }: { text: string }) {
+  const html = useMemo(() => renderMathToHtml(text), [text]);
+  if (!text.includes('$')) {
+    return <>{text}</>;
+  }
+  return <span dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+export function RichText({ text, className, as: Tag = 'span' }: RichTextProps) {
+  const segments = useMemo(() => {
+    if (!text) return [];
+    const hasCode = text.includes('```') || text.includes('`');
+    const hasMath = text.includes('$');
+    if (!hasCode && !hasMath) return null;
+    return splitCodeSegments(text);
   }, [text]);
 
   if (!text) return null;
 
-  // No math detected, render plain text
-  if (processed === null) {
+  // Plain text fast path
+  if (segments === null) {
     return <Tag className={className}>{text}</Tag>;
   }
 
+  // If no fenced code block, render as inline (use span)
+  const hasBlockCode = segments.some((s) => s.kind === 'code');
+  const Wrapper = hasBlockCode ? ('div' as const) : Tag;
+
   return (
-    <Tag
-      className={className}
-      dangerouslySetInnerHTML={{ __html: processed }}
-    />
+    <Wrapper className={className}>
+      {segments.map((seg, i) => {
+        if (seg.kind === 'code') {
+          return <CodeBlock key={i} lang={seg.lang} value={seg.value} />;
+        }
+        if (seg.kind === 'inline-code') {
+          return (
+            <code
+              key={i}
+              className="px-1.5 py-0.5 mx-0.5 rounded bg-muted text-foreground font-mono text-[0.85em] border"
+            >
+              {seg.value}
+            </code>
+          );
+        }
+        return <MathSpan key={i} text={seg.value} />;
+      })}
+    </Wrapper>
   );
 }
+
+// Backward-compatible alias — every existing <MathText> now also handles code.
+export const MathText = RichText;
