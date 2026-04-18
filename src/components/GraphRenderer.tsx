@@ -24,7 +24,7 @@ const PLOT_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec
 function InnerGraph({ config, height = 320 }: { config: GraphConfig; height?: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -70,7 +70,6 @@ function InnerGraph({ config, height = 320 }: { config: GraphConfig; height?: nu
         });
 
         // Theme-aware styling for axis text & grid
-        const isDark = theme === 'dark';
         const svg = containerRef.current.querySelector('svg');
         if (svg) {
           svg.querySelectorAll('text').forEach((t) => {
@@ -94,7 +93,7 @@ function InnerGraph({ config, height = 320 }: { config: GraphConfig; height?: nu
     return () => {
       cancelled = true;
     };
-  }, [config, height, theme]);
+  }, [config, height, isDark]);
 
   // Re-render on container resize
   useEffect(() => {
