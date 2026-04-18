@@ -1098,6 +1098,13 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
                           </div>
                           <Switch checked={useGraphQuestions} onCheckedChange={setUseGraphQuestions} />
                         </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <Label className="text-xs">Include Code Snippets</Label>
+                            <p className="text-[10px] text-muted-foreground">Syntax-highlighted code in ```lang ... ``` blocks</p>
+                          </div>
+                          <Switch checked={useCodeSnippets} onCheckedChange={setUseCodeSnippets} />
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
