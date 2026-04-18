@@ -147,6 +147,7 @@ function PromptBuilderContent() {
   const [includeReferences, setIncludeReferences] = useState(false);
   const [includeFormulas, setIncludeFormulas] = useState(false);
   const [useMathLatex, setUseMathLatex] = useState(false);
+  const [useGraphQuestions, setUseGraphQuestions] = useState(false);
   
   // New: Accessibility & Inclusivity
   const [avoidCulturalBias, setAvoidCulturalBias] = useState(true);
@@ -451,7 +452,7 @@ ${includeOptionFeedback ? '3. For MCQ types, include optionFeedback explaining w
 5. Ensure all correct answers are unambiguous and factually accurate
 6. Use real-world examples and scenarios when possible
 7. For matching/ordering, include enough items to be challenging but fair
-8. ${explanationNote}${includeCommonMistakes ? '\n9. In explanations, mention common mistakes students make' : ''}${includeReferences ? '\n10. Include source references or page numbers in explanations where applicable' : ''}${includeFormulas ? '\n11. Include relevant formulas or equations in hints where applicable' : ''}${useMathLatex ? '\n12. **MATH RENDERING**: Wrap ALL mathematical expressions in LaTeX delimiters. Use $...$ for inline math (e.g. $x^2 + y^2 = z^2$) and $$...$$ for block/display math (e.g. $$\\\\int_0^1 x^2 dx$$). Use LaTeX commands: \\\\frac{a}{b} for fractions, \\\\sqrt{x} for roots, \\\\sum, \\\\int, \\\\lim, \\\\alpha, \\\\beta, \\\\infty, \\\\neq, \\\\le, \\\\ge, \\\\begin{bmatrix}...\\\\end{bmatrix} for matrices. Apply this to question text, options, hints, and explanations.' : ''}${includeMediaRefs ? `\n${useMathLatex ? '13' : '12'}. Include imageUrl placeholders (use descriptive URLs like "https://example.com/diagram-of-[topic].png") for visual questions` : ''}${additionalSection}${accessibilitySection}
+8. ${explanationNote}${includeCommonMistakes ? '\n9. In explanations, mention common mistakes students make' : ''}${includeReferences ? '\n10. Include source references or page numbers in explanations where applicable' : ''}${includeFormulas ? '\n11. Include relevant formulas or equations in hints where applicable' : ''}${useMathLatex ? '\n12. **MATH RENDERING**: Wrap ALL mathematical expressions in LaTeX delimiters. Use $...$ for inline math (e.g. $x^2 + y^2 = z^2$) and $$...$$ for block/display math (e.g. $$\\\\int_0^1 x^2 dx$$). Use LaTeX commands: \\\\frac{a}{b} for fractions, \\\\sqrt{x} for roots, \\\\sum, \\\\int, \\\\lim, \\\\alpha, \\\\beta, \\\\infty, \\\\neq, \\\\le, \\\\ge, \\\\begin{bmatrix}...\\\\end{bmatrix} for matrices. Apply this to question text, options, hints, and explanations.' : ''}${useGraphQuestions ? '\n13. **GRAPH QUESTIONS**: Include one or more sections with "type": "graph_question". Each question MUST have a "graph" object: { "functions": ["x^2", "2*x+1"], "xMin": -10, "xMax": 10, "yMin": -10, "yMax": 10, "showGrid": true, "showAxes": true }. Use function-plot SYNTAX (NOT LaTeX) for the functions array: plain math like x^2, sin(x), cos(x), tan(x), sqrt(x), exp(x), log(x), abs(x), 1/x, with * for multiplication (e.g. "2*x", "sin(2*x)"). Choose xMin/xMax/yMin/yMax appropriate for each function (trig: x in [-2*pi, 2*pi]). Provide options, correctAnswer matching one option exactly, optionFeedback, and an explanation. You may still use $...$ LaTeX inside the question/options/explanation strings.' : ''}${includeMediaRefs ? `\n${useGraphQuestions ? (useMathLatex ? '14' : '13') : (useMathLatex ? '13' : '12')}. Include imageUrl placeholders (use descriptive URLs like "https://example.com/diagram-of-[topic].png") for visual questions` : ''}${additionalSection}${accessibilitySection}
 
 ## Output JSON Structure
 
@@ -480,6 +481,7 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
       tone, questionStyles, distractorStrategy, mcqOptionsCount, includeMediaRefs,
       scenarioLength, sourceContext, textbookRef, curriculumStandard, answerLength,
       explanationStyle, includeCommonMistakes, includeReferences, includeFormulas, useMathLatex,
+      useGraphQuestions,
       avoidCulturalBias, genderNeutral, readabilityLevel, avoidNegativeQuestions,
       questionDistribution]);
 
@@ -512,6 +514,7 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
     setIncludeReferences(false);
     setIncludeFormulas(false);
     setUseMathLatex(false);
+    setUseGraphQuestions(false);
     setAvoidCulturalBias(true);
     setGenderNeutral(true);
     setReadabilityLevel('standard');
@@ -1085,6 +1088,13 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
                             <p className="text-[10px] text-muted-foreground">Wrap expressions in $...$ or $$...$$</p>
                           </div>
                           <Switch checked={useMathLatex} onCheckedChange={setUseMathLatex} />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <Label className="text-xs">Include Graph Questions</Label>
+                            <p className="text-[10px] text-muted-foreground">Interactive plotted functions (function-plot syntax)</p>
+                          </div>
+                          <Switch checked={useGraphQuestions} onCheckedChange={setUseGraphQuestions} />
                         </div>
                       </div>
                     </CardContent>
