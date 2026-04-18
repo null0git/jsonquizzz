@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { useEffect, useRef, useState, Suspense } from 'react';
+import { AlertCircle, RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useTheme } from '@/context/ThemeContext';
 
 interface GraphConfig {
@@ -24,6 +25,7 @@ const PLOT_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec
 function InnerGraph({ config, height = 320 }: { config: GraphConfig; height?: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [resetKey, setResetKey] = useState(0);
   const { isDark } = useTheme();
 
   useEffect(() => {
@@ -93,7 +95,7 @@ function InnerGraph({ config, height = 320 }: { config: GraphConfig; height?: nu
     return () => {
       cancelled = true;
     };
-  }, [config, height, isDark]);
+  }, [config, height, isDark, resetKey]);
 
   // Re-render on container resize
   useEffect(() => {
@@ -119,11 +121,24 @@ function InnerGraph({ config, height = 320 }: { config: GraphConfig; height?: nu
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="w-full overflow-hidden rounded-lg border bg-card"
-      style={{ minHeight: height }}
-    />
+    <div className="relative w-full">
+      <div
+        ref={containerRef}
+        className="w-full overflow-hidden rounded-lg border bg-card"
+        style={{ minHeight: height }}
+      />
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        onClick={() => setResetKey((k) => k + 1)}
+        className="absolute top-2 right-2 h-7 px-2 text-xs shadow-sm bg-background/80 backdrop-blur hover:bg-background"
+        aria-label="Reset graph zoom"
+      >
+        <RotateCcw className="h-3 w-3 mr-1" />
+        Reset zoom
+      </Button>
+    </div>
   );
 }
 
