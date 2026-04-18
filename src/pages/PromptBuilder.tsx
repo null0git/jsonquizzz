@@ -516,6 +516,7 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
     setIncludeFormulas(false);
     setUseMathLatex(false);
     setUseGraphQuestions(false);
+    setUseCodeSnippets(false);
     setAvoidCulturalBias(true);
     setGenderNeutral(true);
     setReadabilityLevel('standard');
