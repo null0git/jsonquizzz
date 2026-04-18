@@ -14,6 +14,7 @@ import { MediaQuestionCard } from './MediaQuestionCard';
 import { MultiPartCard } from './MultiPartCard';
 import { CrosswordCard } from './CrosswordCard';
 import { ImageChoiceCard } from './ImageChoiceCard';
+import { GraphQuestionCard } from './GraphQuestionCard';
 import type { 
   Question, 
   QuestionResult,
@@ -35,6 +36,7 @@ import type {
   VideoQuestion,
   MultiPartQuestion,
   CrosswordQuestion,
+  GraphQuestion,
 } from '@/types/quiz';
 
 interface QuestionRendererProps {
@@ -203,6 +205,15 @@ export function QuestionRenderer({ question, onSubmit, isAnswered, result }: Que
       return (
         <CrosswordCard
           question={question as CrosswordQuestion}
+          onSubmit={onSubmit}
+          isAnswered={isAnswered}
+          result={result}
+        />
+      );
+    case 'graph_question':
+      return (
+        <GraphQuestionCard
+          question={question as GraphQuestion}
           onSubmit={onSubmit}
           isAnswered={isAnswered}
           result={result}
