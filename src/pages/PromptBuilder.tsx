@@ -147,6 +147,7 @@ function PromptBuilderContent() {
   const [includeReferences, setIncludeReferences] = useState(false);
   const [includeFormulas, setIncludeFormulas] = useState(false);
   const [useMathLatex, setUseMathLatex] = useState(false);
+  const [useGraphQuestions, setUseGraphQuestions] = useState(false);
   
   // New: Accessibility & Inclusivity
   const [avoidCulturalBias, setAvoidCulturalBias] = useState(true);
