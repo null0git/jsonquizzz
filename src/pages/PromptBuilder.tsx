@@ -482,7 +482,7 @@ CRITICAL: Return ONLY valid JSON. No markdown, no explanation outside the JSON. 
       tone, questionStyles, distractorStrategy, mcqOptionsCount, includeMediaRefs,
       scenarioLength, sourceContext, textbookRef, curriculumStandard, answerLength,
       explanationStyle, includeCommonMistakes, includeReferences, includeFormulas, useMathLatex,
-      useGraphQuestions,
+      useGraphQuestions, useCodeSnippets,
       avoidCulturalBias, genderNeutral, readabilityLevel, avoidNegativeQuestions,
       questionDistribution]);
 
