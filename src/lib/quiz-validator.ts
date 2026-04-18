@@ -23,8 +23,31 @@ const VALID_QUESTION_TYPES: QuestionType[] = [
   'picture',
   'crossword',
   'multi_part',
-  'video'
+  'video',
+  'graph_question'
 ];
+
+function validateGraphQuestion(question: unknown, index: number): string[] {
+  const errors: string[] = [];
+  const q = question as Record<string, unknown>;
+
+  if (!Array.isArray(q.options) || q.options.length === 0) {
+    errors.push(`Question ${index + 1}: Missing or invalid 'options' array`);
+  }
+  if (!q.correctAnswer || typeof q.correctAnswer !== 'string') {
+    errors.push(`Question ${index + 1}: Missing or invalid 'correctAnswer' field`);
+  }
+  if (Array.isArray(q.options) && !q.options.includes(q.correctAnswer)) {
+    errors.push(`Question ${index + 1}: 'correctAnswer' must exist in 'options'`);
+  }
+  const graph = q.graph as Record<string, unknown> | undefined;
+  if (!graph || typeof graph !== 'object') {
+    errors.push(`Question ${index + 1}: Missing 'graph' configuration object`);
+  } else if (!Array.isArray(graph.functions) || graph.functions.length === 0) {
+    errors.push(`Question ${index + 1}: 'graph.functions' must be a non-empty array of math expressions`);
+  }
+  return errors;
+}
 
 function validateBaseQuestion(question: unknown, index: number): string[] {
   const errors: string[] = [];
@@ -344,6 +367,9 @@ function validateQuestion(question: unknown, sectionType: QuestionType, index: n
       break;
     case 'crossword':
       errors.push(...validateCrosswordQuestion(question, index));
+      break;
+    case 'graph_question':
+      errors.push(...validateGraphQuestion(question, index));
       break;
   }
   

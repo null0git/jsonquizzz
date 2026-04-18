@@ -18,7 +18,8 @@ export type QuestionType =
   | 'picture'
   | 'crossword'
   | 'multi_part'
-  | 'video';
+  | 'video'
+  | 'graph_question';
 
 export type QuizMode = 'practice' | 'test';
 
@@ -194,6 +195,24 @@ export interface VideoQuestion extends BaseQuestion {
   correctAnswer: string;
 }
 
+export interface GraphConfig {
+  functions: string[];
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  showGrid?: boolean;
+  showAxes?: boolean;
+}
+
+export interface GraphQuestion extends BaseQuestion {
+  type: 'graph_question';
+  graph: GraphConfig;
+  options: string[];
+  correctAnswer: string;
+  optionFeedback?: Record<string, string>;
+}
+
 export type Question = 
   | MultipleChoiceQuestion 
   | MultipleSelectQuestion
@@ -212,7 +231,8 @@ export type Question =
   | PictureQuestion
   | CrosswordQuestion
   | MultiPartQuestion
-  | VideoQuestion;
+  | VideoQuestion
+  | GraphQuestion;
 
 export interface Section {
   type: QuestionType;

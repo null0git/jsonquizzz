@@ -714,7 +714,101 @@ Output Format:
       ]
     }
   ]
-}`
+  }`
+  },
+  {
+    id: 'graph_math',
+    type: 'graph_question',
+    title: 'Graph & Advanced Math (Trigonometry, Derivatives, Limits)',
+    description: 'Interactive graph-based questions with locally rendered plots. Combines the math/LaTeX renderer with the graph_question type for trigonometry, derivatives, integrals, limits, and matrices.',
+    recommendedTool: 'ChatGPT, Gemini, Claude',
+    icon: <Sparkles className="h-5 w-5" />,
+    template: `Generate a JSON quiz with INTERACTIVE GRAPH questions and ADVANCED MATH for the JsonQuizzz platform.
+
+**Topic**: [INSERT TOPIC: e.g., trigonometry / derivatives / limits / integrals / matrices]
+**Difficulty**: [easy/medium/hard]
+**Number of Questions**: [INSERT NUMBER]
+
+CRITICAL FORMATTING RULES:
+
+1. MATH RENDERING (KaTeX / LaTeX):
+   - Wrap ALL math in LaTeX delimiters.
+   - Inline math: $...$ (e.g., "Find $\\\\lim_{x \\\\to 0} \\\\frac{\\\\sin x}{x}$")
+   - Block math: $$...$$
+   - Use standard LaTeX commands: \\\\frac{a}{b}, \\\\sqrt{x}, \\\\sum, \\\\int, \\\\lim, \\\\sin, \\\\cos, \\\\tan, \\\\alpha, \\\\beta, \\\\pi, \\\\infty, \\\\neq, \\\\approx, \\\\le, \\\\ge.
+   - Matrices: $$\\\\begin{bmatrix} a & b \\\\\\\\ c & d \\\\end{bmatrix}$$
+
+2. GRAPH FUNCTIONS (function-plot syntax — NOT LaTeX):
+   - The "graph.functions" array uses PLAIN math expressions, NOT LaTeX.
+   - Use: x^2, 2*x + 1, sin(x), cos(x), tan(x), exp(x), log(x), sqrt(x), abs(x), 1/x.
+   - Use * for multiplication. Examples: "2*x", "x^3 - 3*x", "sin(x)", "cos(2*x) + 1".
+   - Provide xMin/xMax/yMin/yMax appropriate for the function (e.g., trig: x in [-2*pi, 2*pi]).
+
+3. STRUCTURE:
+   - Each question shows the graph above the answer options.
+   - Provide 4 options, one correctAnswer that matches an option exactly.
+   - Include hint, explanation, and optionFeedback for wrong options.
+
+Output Format:
+{
+  "quizId": "unique-id",
+  "title": "Advanced Math with Graphs",
+  "mode": "practice",
+  "sections": [
+    {
+      "type": "graph_question",
+      "title": "Trigonometry & Calculus",
+      "questions": [
+        {
+          "id": "g1",
+          "question": "Which function is plotted in red? Evaluate $\\\\lim_{x \\\\to 0} \\\\frac{\\\\sin x}{x}$.",
+          "hint": "Recall the standard trig limit.",
+          "graph": {
+            "functions": ["sin(x)/x"],
+            "xMin": -10,
+            "xMax": 10,
+            "yMin": -0.5,
+            "yMax": 1.2,
+            "showGrid": true,
+            "showAxes": true
+          },
+          "options": ["0", "1", "$\\\\infty$", "Undefined"],
+          "correctAnswer": "1",
+          "optionFeedback": {
+            "0": "The function approaches 1, not 0, as x approaches 0.",
+            "$\\\\infty$": "The limit is finite.",
+            "Undefined": "Although sin(x)/x is undefined AT x=0, the limit exists."
+          },
+          "explanation": "$\\\\lim_{x \\\\to 0} \\\\frac{\\\\sin x}{x} = 1$ — a fundamental limit used in calculus.",
+          "points": 10
+        },
+        {
+          "id": "g2",
+          "question": "The red curve shows $f(x) = x^2$. What is $f'(x)$?",
+          "graph": {
+            "functions": ["x^2", "2*x"],
+            "xMin": -5, "xMax": 5, "yMin": -10, "yMax": 25,
+            "showGrid": true, "showAxes": true
+          },
+          "options": ["$2x$", "$x$", "$x^2$", "$2x^2$"],
+          "correctAnswer": "$2x$",
+          "explanation": "By the power rule, $\\\\frac{d}{dx}(x^2) = 2x$.",
+          "points": 10
+        }
+      ]
+    }
+  ]
+}
+
+ADVANCED TOPICS YOU CAN COVER:
+- Trigonometry: sin, cos, tan, periods, amplitudes, phase shifts.
+- Derivatives: power rule, chain rule, product rule, slope at a point.
+- Integrals: definite/indefinite, area under a curve.
+- Limits: $\\\\lim_{x \\\\to a} f(x)$, infinity behavior, indeterminate forms.
+- Matrices: $$\\\\begin{bmatrix} \\\\end{bmatrix}$$ for matrix algebra.
+- Series & summations: $\\\\sum_{n=1}^{\\\\infty}$.
+
+Generate ONLY valid JSON, no markdown fences.`
   }
 ];
 
