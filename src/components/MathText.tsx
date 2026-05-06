@@ -171,6 +171,16 @@ function CodeBlock({ lang, value }: { lang: string; value: string }) {
         <SyntaxHighlighter
           language={displayLang}
           style={isDark ? oneDark : oneLight}
+          showLineNumbers
+          lineNumberStyle={{
+            minWidth: '2.25em',
+            paddingRight: '0.85em',
+            textAlign: 'right',
+            color: isDark ? 'hsl(220 10% 45%)' : 'hsl(220 10% 60%)',
+            borderRight: '1px solid hsl(var(--border))',
+            marginRight: '0.85em',
+            userSelect: 'none',
+          }}
           customStyle={{
             margin: 0,
             padding: '0.75rem 1rem',
