@@ -138,9 +138,45 @@ function escapeHtml(s: string): string {
     .replace(/'/g, '&#039;');
 }
 
+function OutputBlock({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch { /* ignore */ }
+  };
+  return (
+    <div className="relative my-3 rounded-lg overflow-hidden border border-emerald-500/30 bg-zinc-950 group">
+      <div className="flex items-center justify-between px-3 py-1 border-b border-emerald-500/20 bg-zinc-900 text-xs">
+        <span className="font-mono text-emerald-400 uppercase tracking-wide flex items-center gap-1.5">
+          <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          {label}
+        </span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="flex items-center gap-1 text-zinc-400 hover:text-zinc-100 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+          aria-label="Copy output"
+        >
+          {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+          <span>{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+      <pre className="overflow-x-auto px-4 py-3 m-0 text-sm text-emerald-300 font-mono leading-relaxed whitespace-pre">
+        {value}
+      </pre>
+    </div>
+  );
+}
+
 function CodeBlock({ lang, value }: { lang: string; value: string }) {
   const { isDark } = useTheme();
   const [copied, setCopied] = useState(false);
+  if (lang === 'output' || lang === 'stdout' || lang === 'console') {
+    return <OutputBlock value={value} label={lang === 'console' ? 'CONSOLE' : 'OUTPUT'} />;
+  }
   const displayLang = lang === 'text' ? 'plaintext' : lang;
 
   const handleCopy = async () => {
