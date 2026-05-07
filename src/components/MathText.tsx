@@ -36,7 +36,7 @@ function splitCodeSegments(text: string): Segment[] {
     matches.push({
       start: m.index,
       end: m.index + m[0].length,
-      seg: { kind: 'code', lang: (m[1] || 'text').toLowerCase(), value: m[2].replace(/\n$/, '') },
+      seg: { kind: 'code', lang: (m[1] || 'text').toLowerCase(), value: m[2].replace(/<<NL>>/g, '\n').replace(/\n$/, '') },
     });
   }
 
@@ -205,7 +205,9 @@ function MathSpan({ text }: { text: string }) {
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-export function RichText({ text, className, as: Tag = 'span' }: RichTextProps) {
+export function RichText({ text: rawText, className, as: Tag = 'span' }: RichTextProps) {
+  // Universal newline token: <<NL>> → real newline. Safe across all programming languages.
+  const text = useMemo(() => (rawText ? rawText.replace(/<<NL>>/g, '\n') : rawText), [rawText]);
   const segments = useMemo(() => {
     if (!text) return [];
     const hasCode = text.includes('```') || text.includes('`');
