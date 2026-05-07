@@ -36,7 +36,7 @@ function splitCodeSegments(text: string): Segment[] {
     matches.push({
       start: m.index,
       end: m.index + m[0].length,
-      seg: { kind: 'code', lang: (m[1] || 'text').toLowerCase(), value: m[2].replace(/\n$/, '') },
+      seg: { kind: 'code', lang: (m[1] || 'text').toLowerCase(), value: m[2].replace(/<<NL>>/g, '\n').replace(/\n$/, '') },
     });
   }
 
