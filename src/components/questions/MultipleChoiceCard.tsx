@@ -33,13 +33,13 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
   };
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
+    <Card className="w-full max-w-2xl mx-auto overflow-hidden">
       <CardHeader>
-        <div className="flex items-start justify-between">
-          <CardTitle className="text-lg font-medium leading-relaxed">
+        <div className="flex items-start justify-between gap-3 min-w-0">
+          <CardTitle className="text-lg font-medium leading-relaxed min-w-0 flex-1 break-words">
             <MathText text={question.question} />
           </CardTitle>
-          <span className="text-sm text-muted-foreground whitespace-nowrap ml-4">
+          <span className="text-sm text-muted-foreground whitespace-nowrap flex-shrink-0">
             {question.points} pts
           </span>
         </div>
