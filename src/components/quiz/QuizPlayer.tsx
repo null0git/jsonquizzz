@@ -148,8 +148,8 @@ export function QuizPlayer({ shareId }: QuizPlayerProps) {
 
       <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
         {/* Mobile: show review as overlay, Desktop: sidebar */}
-        <div className="grid md:grid-cols-[1fr_280px] gap-4 sm:gap-6">
-          <div className="space-y-4">
+        <div className="grid md:grid-cols-[minmax(0,1fr)_280px] gap-4 sm:gap-6">
+          <div className="space-y-4 min-w-0">
             <QuestionRenderer question={currentQuestion} onSubmit={handleSubmit} isAnswered={isAnswered} result={questionResult} />
             <div className="flex justify-between gap-2">
               {!isAnswered && quiz.mode === 'test' && (
