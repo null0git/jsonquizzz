@@ -76,13 +76,13 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
   };
 
   return (
-    <Card className="w-full">
+    <Card className="w-full overflow-hidden">
       <CardHeader>
-        <div className="flex items-start justify-between gap-4">
-          <CardTitle className="text-lg font-medium leading-relaxed">
+        <div className="flex items-start justify-between gap-3 min-w-0">
+          <CardTitle className="text-lg font-medium leading-relaxed min-w-0 flex-1 break-words">
             <MathText text={question.question} />
           </CardTitle>
-          <Badge variant="secondary">{question.points} pts</Badge>
+          <Badge variant="secondary" className="flex-shrink-0">{question.points} pts</Badge>
         </div>
         <p className="text-sm text-muted-foreground">Select all that apply</p>
       </CardHeader>
@@ -117,7 +117,7 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
                 key={index}
                 onClick={() => handleToggle(option)}
                 className={cn(
-                  'flex items-center gap-3 p-4 rounded-lg border-2 transition-all cursor-pointer',
+                  'flex items-start gap-3 p-4 rounded-lg border-2 transition-all cursor-pointer min-w-0',
                   getOptionStyle(option),
                   isAnswered && 'cursor-default'
                 )}
@@ -125,14 +125,14 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
                 <Checkbox
                   checked={isSelected}
                   disabled={isAnswered}
-                  className="pointer-events-none"
+                  className="pointer-events-none mt-1 flex-shrink-0"
                 />
-                <span className="flex-1"><MathText text={option} /></span>
+                <span className="flex-1 min-w-0 break-words"><MathText text={option} /></span>
                 {isAnswered && isCorrect && (
-                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
                 )}
                 {isAnswered && isSelected && !isCorrect && (
-                  <XCircle className="h-5 w-5 text-red-500" />
+                  <XCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
                 )}
               </div>
             );

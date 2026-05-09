@@ -33,13 +33,13 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
   };
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
+    <Card className="w-full max-w-2xl mx-auto overflow-hidden">
       <CardHeader>
-        <div className="flex items-start justify-between">
-          <CardTitle className="text-lg font-medium leading-relaxed">
+        <div className="flex items-start justify-between gap-3 min-w-0">
+          <CardTitle className="text-lg font-medium leading-relaxed min-w-0 flex-1 break-words">
             <MathText text={question.question} />
           </CardTitle>
-          <span className="text-sm text-muted-foreground whitespace-nowrap ml-4">
+          <span className="text-sm text-muted-foreground whitespace-nowrap flex-shrink-0">
             {question.points} pts
           </span>
         </div>
@@ -79,25 +79,25 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
               <div
                 key={index}
                 className={cn(
-                  "flex items-center space-x-3 p-3 rounded-lg border transition-colors",
+                  "flex items-start gap-3 p-3 rounded-lg border transition-colors min-w-0",
                   isAnswered && isCorrectOption && "bg-green-50 border-green-300 dark:bg-green-950 dark:border-green-800",
                   isAnswered && isSelected && !isCorrectOption && "bg-red-50 border-red-300 dark:bg-red-950 dark:border-red-800",
                   !isAnswered && isSelected && "border-primary bg-accent",
                   !isAnswered && !isSelected && "hover:bg-accent/50"
                 )}
               >
-                <RadioGroupItem value={option} id={`option-${index}`} />
-                <Label 
-                  htmlFor={`option-${index}`} 
-                  className="flex-1 cursor-pointer"
+                <RadioGroupItem value={option} id={`option-${index}`} className="mt-1 flex-shrink-0" />
+                <Label
+                  htmlFor={`option-${index}`}
+                  className="flex-1 min-w-0 cursor-pointer break-words"
                 >
                   <MathText text={option} />
                 </Label>
                 {isAnswered && isCorrectOption && (
-                  <CheckCircle2 className="h-5 w-5 text-green-600" />
+                  <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
                 )}
                 {isAnswered && isSelected && !isCorrectOption && (
-                  <XCircle className="h-5 w-5 text-red-600" />
+                  <XCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
                 )}
               </div>
             );
