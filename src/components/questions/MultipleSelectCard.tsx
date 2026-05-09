@@ -76,13 +76,13 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
   };
 
   return (
-    <Card className="w-full">
+    <Card className="w-full overflow-hidden">
       <CardHeader>
-        <div className="flex items-start justify-between gap-4">
-          <CardTitle className="text-lg font-medium leading-relaxed">
+        <div className="flex items-start justify-between gap-3 min-w-0">
+          <CardTitle className="text-lg font-medium leading-relaxed min-w-0 flex-1 break-words">
             <MathText text={question.question} />
           </CardTitle>
-          <Badge variant="secondary">{question.points} pts</Badge>
+          <Badge variant="secondary" className="flex-shrink-0">{question.points} pts</Badge>
         </div>
         <p className="text-sm text-muted-foreground">Select all that apply</p>
       </CardHeader>
