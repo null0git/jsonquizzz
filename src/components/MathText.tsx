@@ -262,9 +262,14 @@ export function RichText({ text: rawText, className, as: Tag = 'span' }: RichTex
   // If no fenced code block, render as inline (use span)
   const hasBlockCode = segments.some((s) => s.kind === 'code');
   const Wrapper = hasBlockCode ? ('div' as const) : Tag;
+  const wrapperClass = cn(
+    'min-w-0 max-w-full break-words',
+    hasBlockCode && 'block w-full',
+    className,
+  );
 
   return (
-    <Wrapper className={className}>
+    <Wrapper className={wrapperClass}>
       {segments.map((seg, i) => {
         if (seg.kind === 'code') {
           return <CodeBlock key={i} lang={seg.lang} value={seg.value} />;
@@ -273,7 +278,7 @@ export function RichText({ text: rawText, className, as: Tag = 'span' }: RichTex
           return (
             <code
               key={i}
-              className="px-1.5 py-0.5 mx-0.5 rounded bg-muted text-foreground font-mono text-[0.85em] border"
+              className="px-1.5 py-0.5 mx-0.5 rounded bg-muted text-foreground font-mono text-[0.85em] border break-all"
             >
               {seg.value}
             </code>
