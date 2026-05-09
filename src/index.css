@@ -111,3 +111,25 @@ All colors MUST be HSL.
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Prevent KaTeX block math from overflowing on mobile */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.25rem 0;
+}
+.katex-display > .katex {
+  white-space: nowrap;
+}
+.katex {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Long unbroken strings in option labels should wrap */
+.option-text {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
