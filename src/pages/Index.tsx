@@ -10,6 +10,7 @@ import { Sparkles, HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { QuizSEO } from '@/components/QuizSEO';
+import { NativeBannerAd, IframeBannerAd, SponsoredLink } from '@/components/ads/AdBanner';
 
 function QuizContent() {
   const { quiz, loadQuiz } = useQuiz();
@@ -43,7 +44,10 @@ function QuizContent() {
             </div>
           </div>
           <JsonInput onQuizLoad={loadQuiz} />
+          <IframeBannerAd />
           <TestimonialsCarousel />
+          <NativeBannerAd />
+          <SponsoredLink />
         </div>
       </>
     );
