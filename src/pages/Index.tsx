@@ -44,7 +44,10 @@ function QuizContent() {
             </div>
           </div>
           <JsonInput onQuizLoad={loadQuiz} />
+          <IframeBannerAd />
           <TestimonialsCarousel />
+          <NativeBannerAd />
+          <SponsoredLink />
         </div>
       </>
     );
