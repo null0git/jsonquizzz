@@ -48,6 +48,7 @@ function QuizContent() {
           <TestimonialsCarousel />
           <NativeBannerAd />
           <SponsoredLink />
+          <SponsoredLink2 />
         </div>
       </>
     );
