@@ -87,3 +87,21 @@ export function SponsoredLink() {
     </div>
   );
 }
+
+/**
+ * Second sponsored direct-link hyperlink (text link ad).
+ */
+export function SponsoredLink2() {
+  return (
+    <div className="w-full flex justify-center my-4 px-3">
+      <a
+        href="https://www.profitablecpmratenetwork.com/zv1jwexvh?key=b63ca26028ea852b9aeb870a0d7a2a28"
+        target="_blank"
+        rel="nofollow sponsored noopener"
+        className="text-xs sm:text-sm text-muted-foreground hover:text-primary underline underline-offset-4"
+      >
+        Sponsored: Explore exclusive deals and promotions
+      </a>
+    </div>
+  );
+}
