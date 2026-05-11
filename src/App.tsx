@@ -11,6 +11,8 @@ import PracticeQuiz from "./pages/PracticeQuiz";
 import FAQ from "./pages/FAQ";
 import RatingsAnalytics from "./pages/RatingsAnalytics";
 import HowToUse from "./pages/HowToUse";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +32,8 @@ const App = () => (
             <Route path="/faq" element={<FAQ />} />
             <Route path="/ratings-analytics" element={<RatingsAnalytics />} />
             <Route path="/how-to-use" element={<HowToUse />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<Terms />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
