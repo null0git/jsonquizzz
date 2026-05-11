@@ -49,6 +49,19 @@ function QuizContent() {
           <NativeBannerAd />
           <SponsoredLink />
           <SponsoredLink2 />
+
+          <footer className="border-t mt-8 py-6 px-4 text-center text-xs sm:text-sm text-muted-foreground">
+            <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-4 gap-y-2 mb-3">
+              <a href="/" className="hover:text-foreground underline-offset-2 hover:underline">Home</a>
+              <a href="/prompt-templates" className="hover:text-foreground underline-offset-2 hover:underline">Prompt Templates</a>
+              <a href="/prompt-builder" className="hover:text-foreground underline-offset-2 hover:underline">Prompt Builder</a>
+              <a href="/how-to-use" className="hover:text-foreground underline-offset-2 hover:underline">How to Use</a>
+              <a href="/faq" className="hover:text-foreground underline-offset-2 hover:underline">FAQ</a>
+              <a href="/privacy-policy" className="hover:text-foreground underline-offset-2 hover:underline">Privacy</a>
+              <a href="/terms" className="hover:text-foreground underline-offset-2 hover:underline">Terms</a>
+            </nav>
+            <p>© {new Date().getFullYear()} JsonQuizzz · <a href="mailto:jsonquizzz@gmail.com" className="hover:text-foreground underline-offset-2 hover:underline">jsonquizzz@gmail.com</a></p>
+          </footer>
         </div>
       </>
     );
