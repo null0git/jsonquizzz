@@ -1,5 +1,5 @@
 # JsonQuizzz Robots.txt
-# https://jsonquizzz.lovable.app
+# https://www.jsonquizzz.site
 
 # Allow all major search engines full access
 User-agent: Googlebot
@@ -48,7 +48,7 @@ Disallow: /*.json$
 Disallow: /private/
 
 # Sitemap location
-Sitemap: https://jsonquizzz.lovable.app/sitemap.xml
+Sitemap: https://www.jsonquizzz.site/sitemap.xml
 
 # Host directive
-Host: https://jsonquizzz.lovable.app
+Host: https://www.jsonquizzz.site

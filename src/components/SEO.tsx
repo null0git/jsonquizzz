@@ -11,7 +11,7 @@ interface SEOProps {
   children?: React.ReactNode;
 }
 
-const BASE_URL = 'https://jsonquizzz.lovable.app';
+const BASE_URL = 'https://www.jsonquizzz.site';
 const DEFAULT_IMAGE = 'https://storage.googleapis.com/gpt-engineer-file-uploads/5babjdBRPaUs9h6X0ccSg0vqLTW2/uploads/1769935111389-jsonquizzz.png';
 const SITE_NAME = 'JsonQuizzz';
 
