@@ -456,7 +456,12 @@ export type Database = {
     Functions: {
       cleanup_expired_quizzes: { Args: never; Returns: number }
       cleanup_rate_limits: { Args: never; Returns: undefined }
+      hash_admin_password: { Args: { p_password: string }; Returns: string }
       update_quiz_access: { Args: { p_share_id: string }; Returns: undefined }
+      verify_admin_password: {
+        Args: { p_identifier: string; p_password: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
