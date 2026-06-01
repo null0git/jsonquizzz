@@ -9,7 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Save, Upload } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Upload, Plus, Trash2, Edit2, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface Course {
   id: string;
@@ -30,6 +35,18 @@ interface Course {
   materials: any;
 }
 
+interface Lesson {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string | null;
+  content: string | null;
+  order: number;
+  duration_minutes: number;
+  video_url: string | null;
+  created_at: string;
+}
+
 async function uploadFile(file: File, kind: "thumbnail" | "banner" | "media", courseId: string): Promise<string> {
   const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
   const path = `${courseId}/${kind}-${Date.now()}.${ext}`;
@@ -37,7 +54,6 @@ async function uploadFile(file: File, kind: "thumbnail" | "banner" | "media", co
     "create_upload_url",
     { path }
   );
-  // Upload via signed URL
   const res = await fetch(signed.signedUrl, {
     method: "PUT",
     headers: { "Content-Type": file.type || "application/octet-stream" },
@@ -51,28 +67,44 @@ export default function AdminCourseEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [course, setCourse] = useState<Course | null>(null);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState<"thumb" | "banner" | null>(null);
   const [tagsInput, setTagsInput] = useState("");
   const [catsInput, setCatsInput] = useState("");
+  const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
+  const [expandedLessonId, setExpandedLessonId] = useState<string | null>(null);
+  const [newLessonForm, setNewLessonForm] = useState({ title: "", description: "", order: 1, duration_minutes: 0 });
+  const [showNewLessonForm, setShowNewLessonForm] = useState(false);
 
   useEffect(() => {
-    adminCall<{ courses: Course[] }>("list_courses")
-      .then((d) => {
-        const found = d.courses.find((c) => c.id === id);
-        if (!found) {
-          toast.error("Course not found");
-          navigate("/forrealbro/courses", { replace: true });
-          return;
-        }
-        setCourse(found);
-        setTagsInput((found.tags || []).join(", "));
-        setCatsInput((found.categories || []).join(", "));
-      })
-      .catch((e) => toast.error(e.message))
-      .finally(() => setLoading(false));
-  }, [id, navigate]);
+    loadCourseAndLessons();
+  }, [id]);
+
+  const loadCourseAndLessons = async () => {
+    if (!id) return;
+    try {
+      const data = await adminCall<{ courses: Course[] }>("list_courses");
+      const found = data.courses.find((c) => c.id === id);
+      if (!found) {
+        toast.error("Course not found");
+        navigate("/forrealbro/courses", { replace: true });
+        return;
+      }
+      setCourse(found);
+      setTagsInput((found.tags || []).join(", "));
+      setCatsInput((found.categories || []).join(", "));
+
+      // Load lessons for this course
+      const lessonsData = await adminCall<{ lessons: Lesson[] }>("list_lessons", { course_id: id });
+      setLessons((lessonsData.lessons || []).sort((a, b) => a.order - b.order));
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (loading || !course) {
     return (
@@ -125,6 +157,54 @@ export default function AdminCourseEditor() {
       toast.error(e.message);
     } finally {
       setUploading(null);
+    }
+  };
+
+  const createLesson = async () => {
+    if (!newLessonForm.title.trim()) {
+      toast.error("Lesson title is required");
+      return;
+    }
+
+    try {
+      const { lesson } = await adminCall<{ lesson: Lesson }>("create_lesson", {
+        course_id: course.id,
+        title: newLessonForm.title,
+        description: newLessonForm.description || null,
+        order: newLessonForm.order,
+        duration_minutes: newLessonForm.duration_minutes,
+      });
+      setLessons((prev) => [...prev, lesson].sort((a, b) => a.order - b.order));
+      setNewLessonForm({ title: "", description: "", order: lessons.length + 1, duration_minutes: 0 });
+      setShowNewLessonForm(false);
+      toast.success("Lesson created");
+    } catch (e: any) {
+      toast.error(e.message);
+    }
+  };
+
+  const updateLesson = async (lessonId: string, updates: Partial<Lesson>) => {
+    try {
+      await adminCall("update_lesson", { id: lessonId, ...updates });
+      setLessons((prev) =>
+        prev
+          .map((l) => (l.id === lessonId ? { ...l, ...updates } : l))
+          .sort((a, b) => a.order - b.order)
+      );
+      setEditingLessonId(null);
+      toast.success("Lesson updated");
+    } catch (e: any) {
+      toast.error(e.message);
+    }
+  };
+
+  const deleteLesson = async (lessonId: string) => {
+    try {
+      await adminCall("delete_lesson", { id: lessonId });
+      setLessons((prev) => prev.filter((l) => l.id !== lessonId));
+      toast.success("Lesson deleted");
+    } catch (e: any) {
+      toast.error(e.message);
     }
   };
 
@@ -255,14 +335,250 @@ export default function AdminCourseEditor() {
         </div>
       </div>
 
+      {/* Lessons Management */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Modules &amp; lessons</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-base">Lessons ({lessons.length})</CardTitle>
+            <Button size="sm" onClick={() => setShowNewLessonForm(!showNewLessonForm)}>
+              <Plus className="h-4 w-4 mr-1" /> Add lesson
+            </Button>
+          </div>
         </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
-          Module &amp; lesson management ships in the next update. Set this course to <em>Draft</em> until lessons are added.
+        <CardContent className="space-y-4">
+          {showNewLessonForm && (
+            <Card className="border-dashed bg-muted/30 p-4">
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="new-title" className="text-sm">Lesson title</Label>
+                  <Input
+                    id="new-title"
+                    placeholder="Enter lesson title"
+                    value={newLessonForm.title}
+                    onChange={(e) => setNewLessonForm({ ...newLessonForm, title: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="new-desc" className="text-sm">Description (optional)</Label>
+                  <Textarea
+                    id="new-desc"
+                    placeholder="Enter lesson description"
+                    rows={3}
+                    value={newLessonForm.description}
+                    onChange={(e) => setNewLessonForm({ ...newLessonForm, description: e.target.value })}
+                  />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="new-order" className="text-sm">Order</Label>
+                    <Input
+                      id="new-order"
+                      type="number"
+                      min={1}
+                      value={newLessonForm.order}
+                      onChange={(e) => setNewLessonForm({ ...newLessonForm, order: parseInt(e.target.value || "1", 10) })}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="new-duration" className="text-sm">Duration (minutes)</Label>
+                    <Input
+                      id="new-duration"
+                      type="number"
+                      min={0}
+                      value={newLessonForm.duration_minutes}
+                      onChange={(e) => setNewLessonForm({ ...newLessonForm, duration_minutes: parseInt(e.target.value || "0", 10) })}
+                    />
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={createLesson}>Create lesson</Button>
+                  <Button size="sm" variant="outline" onClick={() => setShowNewLessonForm(false)}>Cancel</Button>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {lessons.length === 0 ? (
+            <div className="text-center text-sm text-muted-foreground py-8">
+              No lessons yet. Add your first lesson to get started.
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {lessons.map((lesson) => (
+                <Card key={lesson.id} className="overflow-hidden">
+                  <div
+                    className="p-3 cursor-pointer hover:bg-muted/50 transition-colors flex items-center justify-between"
+                    onClick={() => setExpandedLessonId(expandedLessonId === lesson.id ? null : lesson.id)}
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium text-sm">{lesson.title}</div>
+                      <div className="text-xs text-muted-foreground">Order: {lesson.order} · Duration: {lesson.duration_minutes} min</div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {expandedLessonId === lesson.id ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    </div>
+                  </div>
+
+                  {expandedLessonId === lesson.id && (
+                    <div className="border-t p-3 bg-muted/30 space-y-3">
+                      {editingLessonId === lesson.id ? (
+                        <LessonEditForm
+                          lesson={lesson}
+                          onSave={updateLesson}
+                          onCancel={() => setEditingLessonId(null)}
+                        />
+                      ) : (
+                        <div className="space-y-2 text-sm">
+                          {lesson.description && (
+                            <div>
+                              <div className="font-medium text-xs text-muted-foreground">Description</div>
+                              <div className="text-sm">{lesson.description}</div>
+                            </div>
+                          )}
+                          <div className="flex gap-2 pt-2">
+                            <Button size="sm" variant="outline" onClick={() => setEditingLessonId(lesson.id)}>
+                              <Edit2 className="h-4 w-4 mr-1" /> Edit
+                            </Button>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button size="sm" variant="ghost" className="text-destructive">
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Delete lesson?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This will permanently delete "{lesson.title}" from this course.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => deleteLesson(lesson.id)}>Delete</AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+function LessonEditForm({
+  lesson,
+  onSave,
+  onCancel,
+}: {
+  lesson: Lesson;
+  onSave: (id: string, updates: Partial<Lesson>) => void;
+  onCancel: () => void;
+}) {
+  const [form, setForm] = useState({
+    title: lesson.title,
+    description: lesson.description || "",
+    content: lesson.content || "",
+    video_url: lesson.video_url || "",
+    duration_minutes: lesson.duration_minutes,
+    order: lesson.order,
+  });
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!form.title.trim()) {
+      toast.error("Title is required");
+      return;
+    }
+    setSaving(true);
+    try {
+      await onSave(lesson.id, {
+        title: form.title,
+        description: form.description || null,
+        content: form.content || null,
+        video_url: form.video_url || null,
+        duration_minutes: form.duration_minutes,
+        order: form.order,
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <Label htmlFor="edit-title" className="text-sm">Title</Label>
+        <Input
+          id="edit-title"
+          value={form.title}
+          onChange={(e) => setForm({ ...form, title: e.target.value })}
+        />
+      </div>
+      <div>
+        <Label htmlFor="edit-desc" className="text-sm">Description</Label>
+        <Textarea
+          id="edit-desc"
+          rows={2}
+          value={form.description}
+          onChange={(e) => setForm({ ...form, description: e.target.value })}
+        />
+      </div>
+      <div>
+        <Label htmlFor="edit-video" className="text-sm">Video URL (YouTube or MP4)</Label>
+        <Input
+          id="edit-video"
+          placeholder="https://youtube.com/embed/... or https://example.com/video.mp4"
+          value={form.video_url}
+          onChange={(e) => setForm({ ...form, video_url: e.target.value })}
+        />
+      </div>
+      <div>
+        <Label htmlFor="edit-content" className="text-sm">Content (HTML)</Label>
+        <Textarea
+          id="edit-content"
+          rows={4}
+          placeholder="<p>Lesson content here...</p>"
+          value={form.content}
+          onChange={(e) => setForm({ ...form, content: e.target.value })}
+        />
+      </div>
+      <div className="grid sm:grid-cols-2 gap-3">
+        <div>
+          <Label htmlFor="edit-order" className="text-sm">Order</Label>
+          <Input
+            id="edit-order"
+            type="number"
+            min={1}
+            value={form.order}
+            onChange={(e) => setForm({ ...form, order: parseInt(e.target.value || "1", 10) })}
+          />
+        </div>
+        <div>
+          <Label htmlFor="edit-duration" className="text-sm">Duration (minutes)</Label>
+          <Input
+            id="edit-duration"
+            type="number"
+            min={0}
+            value={form.duration_minutes}
+            onChange={(e) => setForm({ ...form, duration_minutes: parseInt(e.target.value || "0", 10) })}
+          />
+        </div>
+      </div>
+      <div className="flex gap-2 pt-2">
+        <Button size="sm" onClick={handleSave} disabled={saving}>
+          {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Save className="h-4 w-4 mr-1" />}
+          Save
+        </Button>
+        <Button size="sm" variant="outline" onClick={onCancel}>Cancel</Button>
+      </div>
     </div>
   );
 }
