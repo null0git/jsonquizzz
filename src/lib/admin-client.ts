@@ -41,10 +41,15 @@ export async function adminCall<T = any>(
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (session) headers["Authorization"] = `Bearer ${session.token}`;
 
+  console.debug("adminCall", { action, payload });
+
   const { data, error } = await supabase.functions.invoke("admin-api", {
-    body: { action, ...payload },
+    body: JSON.stringify({ action, ...payload }),
     headers,
   });
+  
+  console.debug("adminCall response", { data, error });
+  
   if (error) {
     const msg =
       (data as any)?.error || (error as any)?.message || "Request failed";
