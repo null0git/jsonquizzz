@@ -219,6 +219,65 @@ Deno.serve(async (req) => {
         return json({ success: true });
       }
 
+      // ---- Lessons ----
+      case "list_lessons": {
+        const courseId = String(body.course_id || "");
+        if (!courseId) return json({ error: "Missing course_id" }, 400);
+        const { data, error } = await supabase
+          .from("lessons")
+          .select("*")
+          .eq("course_id", courseId)
+          .order("order", { ascending: true });
+        if (error) return json({ error: error.message }, 500);
+        return json({ lessons: data });
+      }
+      case "create_lesson": {
+        const courseId = String(body.course_id || "");
+        const title = String(body.title || "Untitled lesson").slice(0, 200);
+        const description = body.description ? String(body.description).slice(0, 500) : null;
+        const order = typeof body.order === "number" ? body.order : 1;
+        const durationMinutes = typeof body.duration_minutes === "number" ? body.duration_minutes : 0;
+        
+        if (!courseId) return json({ error: "Missing course_id" }, 400);
+        
+        const { data, error } = await supabase
+          .from("lessons")
+          .insert({ 
+            course_id: courseId,
+            title, 
+            description,
+            order,
+            duration_minutes: durationMinutes,
+            content: null,
+            video_url: null,
+          })
+          .select()
+          .single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ lesson: data });
+      }
+      case "update_lesson": {
+        const id = String(body.id || "");
+        if (!id) return json({ error: "Missing id" }, 400);
+        const allowed = [
+          "title","description","content","order","duration_minutes","video_url",
+        ];
+        const patch: Record<string, unknown> = {};
+        for (const k of allowed) if (k in body) patch[k] = body[k];
+        
+        const { data, error } = await supabase
+          .from("lessons").update(patch).eq("id", id).select().single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ lesson: data });
+      }
+      case "delete_lesson": {
+        const id = String(body.id || "");
+        if (!id) return json({ error: "Missing id" }, 400);
+        const { error } = await supabase.from("lessons").delete().eq("id", id);
+        if (error) return json({ error: error.message }, 500);
+        return json({ success: true });
+      }
+
       // ---- Storage ----
       case "create_upload_url": {
         const path = String(body.path || "").replace(/^\/+/, "").slice(0, 256);
