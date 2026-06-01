@@ -295,7 +295,9 @@ Deno.serve(async (req) => {
       }
 
       default:
-        return json({ error: "Unknown action" }, 400);
+        console.error(`Unknown action received: "${action}"`);
+        console.error("Full request body:", JSON.stringify(body));
+        return json({ error: `Unknown action: ${action}` }, 400);
     }
   } catch (e) {
     console.error("admin-api error", e);
