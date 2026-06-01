@@ -14,6 +14,190 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_credentials: {
+        Row: {
+          email: string
+          id: string
+          password_hash: string
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          email: string
+          id?: string
+          password_hash: string
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          email?: string
+          id?: string
+          password_hash?: string
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      admin_login_rate_limits: {
+        Row: {
+          attempted_at: string
+          client_ip: string
+          id: string
+        }
+        Insert: {
+          attempted_at?: string
+          client_ip: string
+          id?: string
+        }
+        Update: {
+          attempted_at?: string
+          client_ip?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      course_modules: {
+        Row: {
+          course_id: string
+          created_at: string
+          description: string | null
+          id: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_modules_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_ratings: {
+        Row: {
+          course_id: string
+          created_at: string
+          email: string
+          feedback: string | null
+          id: string
+          rating: number
+          student_name: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          email: string
+          feedback?: string | null
+          id?: string
+          rating: number
+          student_name: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          email?: string
+          feedback?: string | null
+          id?: string
+          rating?: number
+          student_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_ratings_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courses: {
+        Row: {
+          author_name: string | null
+          banner_url: string | null
+          categories: string[]
+          created_at: string
+          description: string | null
+          difficulty: string
+          duration_minutes: number
+          enforce_prerequisites: boolean
+          id: string
+          is_featured: boolean
+          materials: Json
+          prerequisites: Json
+          slug: string
+          sort_order: number
+          status: string
+          tags: string[]
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_name?: string | null
+          banner_url?: string | null
+          categories?: string[]
+          created_at?: string
+          description?: string | null
+          difficulty?: string
+          duration_minutes?: number
+          enforce_prerequisites?: boolean
+          id?: string
+          is_featured?: boolean
+          materials?: Json
+          prerequisites?: Json
+          slug: string
+          sort_order?: number
+          status?: string
+          tags?: string[]
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_name?: string | null
+          banner_url?: string | null
+          categories?: string[]
+          created_at?: string
+          description?: string | null
+          difficulty?: string
+          duration_minutes?: number
+          enforce_prerequisites?: boolean
+          id?: string
+          is_featured?: boolean
+          materials?: Json
+          prerequisites?: Json
+          slug?: string
+          sort_order?: number
+          status?: string
+          tags?: string[]
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       leaderboard_entries: {
         Row: {
           completed_at: string
@@ -58,6 +242,53 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "shared_quizzes"
             referencedColumns: ["share_id"]
+          },
+        ]
+      }
+      lessons: {
+        Row: {
+          content: string
+          content_type: string
+          created_at: string
+          embedded_quiz: Json | null
+          id: string
+          module_id: string
+          sort_order: number
+          title: string
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          content?: string
+          content_type?: string
+          created_at?: string
+          embedded_quiz?: Json | null
+          id?: string
+          module_id: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          content?: string
+          content_type?: string
+          created_at?: string
+          embedded_quiz?: Json | null
+          id?: string
+          module_id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lessons_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "course_modules"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -162,6 +393,41 @@ export type Database = {
       }
     }
     Views: {
+      course_ratings_public: {
+        Row: {
+          course_id: string | null
+          created_at: string | null
+          feedback: string | null
+          id: string | null
+          rating: number | null
+          student_name: string | null
+        }
+        Insert: {
+          course_id?: string | null
+          created_at?: string | null
+          feedback?: string | null
+          id?: string | null
+          rating?: number | null
+          student_name?: string | null
+        }
+        Update: {
+          course_id?: string | null
+          created_at?: string | null
+          feedback?: string | null
+          id?: string | null
+          rating?: number | null
+          student_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_ratings_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ratings_public: {
         Row: {
           created_at: string | null
