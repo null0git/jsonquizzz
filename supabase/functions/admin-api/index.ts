@@ -1,0 +1,241 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+  "Access-Control-Allow-Headers": "*",
+  "Access-Control-Max-Age": "86400",
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function b64urlEncode(bytes: Uint8Array | ArrayBuffer): string {
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let s = "";
+  for (const b of arr) s += String.fromCharCode(b);
+  return btoa(s).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+function b64urlDecode(s: string): Uint8Array {
+  const pad = s.length % 4 === 0 ? "" : "=".repeat(4 - (s.length % 4));
+  const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + pad);
+  return Uint8Array.from(b, (c) => c.charCodeAt(0));
+}
+
+async function hmacKey() {
+  // Derive a stable server-only secret from the service role key.
+  const base = enc.encode("admin-session::" + Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const digest = await crypto.subtle.digest("SHA-256", base);
+  return crypto.subtle.importKey("raw", digest, { name: "HMAC", hash: "SHA-256" }, false, [
+    "sign",
+    "verify",
+  ]);
+}
+
+async function signSession(payload: Record<string, unknown>) {
+  const key = await hmacKey();
+  const body = b64urlEncode(enc.encode(JSON.stringify(payload)));
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(body));
+  return `${body}.${b64urlEncode(sig)}`;
+}
+
+async function verifySession(token: string | null): Promise<Record<string, unknown> | null> {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const key = await hmacKey();
+  const ok = await crypto.subtle.verify("HMAC", key, b64urlDecode(sig), enc.encode(body));
+  if (!ok) return null;
+  try {
+    const payload = JSON.parse(dec.decode(b64urlDecode(body))) as Record<string, unknown>;
+    if (typeof payload.exp === "number" && payload.exp < Math.floor(Date.now() / 1000)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function slugify(s: string) {
+  return s
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 80) || `c-${Date.now().toString(36)}`;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+  );
+
+  let body: any = {};
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "Invalid JSON" }, 400);
+  }
+  const action = body.action as string;
+  if (!action) return json({ error: "Missing action" }, 400);
+
+  const clientIp =
+    req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown";
+
+  // ---- Public action: login ----
+  if (action === "login") {
+    const identifier = String(body.identifier || "").trim().slice(0, 255);
+    const password = String(body.password || "");
+    if (!identifier || !password) return json({ error: "Missing credentials" }, 400);
+
+    // Rate limit: 10 attempts per IP per hour
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count } = await supabase
+      .from("admin_login_rate_limits")
+      .select("*", { count: "exact", head: true })
+      .eq("client_ip", clientIp)
+      .gte("attempted_at", oneHourAgo);
+    if ((count ?? 0) >= 10) {
+      return json({ error: "Too many attempts. Try again later." }, 429);
+    }
+    await supabase.from("admin_login_rate_limits").insert({ client_ip: clientIp });
+
+    // Look up credentials row + verify with pgcrypto via RPC-less query
+    const { data: row, error } = await supabase
+      .from("admin_credentials")
+      .select("id,email,username,password_hash")
+      .or(`email.eq.${identifier},username.eq.${identifier}`)
+      .maybeSingle();
+    if (error || !row) return json({ error: "Invalid credentials" }, 401);
+
+    // Verify bcrypt using SQL crypt()
+    const { data: verifyRows, error: verifyErr } = await supabase.rpc("verify_admin_password", {
+      p_identifier: identifier,
+      p_password: password,
+    });
+    if (verifyErr || !verifyRows) {
+      // Fallback path if RPC missing — should not happen after migration
+      return json({ error: "Invalid credentials" }, 401);
+    }
+    if (verifyRows !== true) return json({ error: "Invalid credentials" }, 401);
+
+    const exp = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60;
+    const token = await signSession({ sub: row.id, email: row.email, username: row.username, exp });
+    return json({ token, email: row.email, username: row.username });
+  }
+
+  // ---- All actions below require a valid session ----
+  const authHeader = req.headers.get("authorization") || "";
+  const sessionToken = authHeader.toLowerCase().startsWith("bearer ")
+    ? authHeader.slice(7)
+    : (body.session as string | undefined) || null;
+  const session = await verifySession(sessionToken);
+  if (!session) return json({ error: "Unauthorized" }, 401);
+
+  try {
+    switch (action) {
+      // ---- Credentials ----
+      case "update_credentials": {
+        const email = String(body.email || "").trim().slice(0, 255);
+        const username = String(body.username || "").trim().slice(0, 100);
+        const newPassword = body.new_password ? String(body.new_password) : null;
+        const currentPassword = String(body.current_password || "");
+        if (!email || !username) return json({ error: "Email and username required" }, 400);
+
+        // Re-verify current password
+        const { data: ok } = await supabase.rpc("verify_admin_password", {
+          p_identifier: session.email as string,
+          p_password: currentPassword,
+        });
+        if (ok !== true) return json({ error: "Current password incorrect" }, 401);
+
+        const updates: Record<string, unknown> = { email, username };
+        if (newPassword) {
+          if (newPassword.length < 8) return json({ error: "Password must be 8+ chars" }, 400);
+          const { data: hashed } = await supabase.rpc("hash_admin_password", { p_password: newPassword });
+          updates.password_hash = hashed;
+        }
+        const { error: upErr } = await supabase
+          .from("admin_credentials")
+          .update(updates)
+          .eq("id", session.sub as string);
+        if (upErr) return json({ error: upErr.message }, 500);
+        return json({ success: true });
+      }
+
+      // ---- Courses ----
+      case "list_courses": {
+        const { data, error } = await supabase
+          .from("courses")
+          .select("*")
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: false });
+        if (error) return json({ error: error.message }, 500);
+        return json({ courses: data });
+      }
+      case "create_course": {
+        const title = String(body.title || "Untitled course").slice(0, 200);
+        const slug = slugify(body.slug || title) + "-" + Math.random().toString(36).slice(2, 7);
+        const { data, error } = await supabase
+          .from("courses")
+          .insert({ title, slug, status: "draft" })
+          .select()
+          .single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ course: data });
+      }
+      case "update_course": {
+        const id = String(body.id || "");
+        if (!id) return json({ error: "Missing id" }, 400);
+        const allowed = [
+          "title","slug","description","thumbnail_url","banner_url","difficulty",
+          "duration_minutes","tags","categories","author_name","status","is_featured",
+          "prerequisites","enforce_prerequisites","materials","sort_order",
+        ];
+        const patch: Record<string, unknown> = {};
+        for (const k of allowed) if (k in body) patch[k] = body[k];
+        if (patch.slug) patch.slug = slugify(String(patch.slug));
+        const { data, error } = await supabase
+          .from("courses").update(patch).eq("id", id).select().single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ course: data });
+      }
+      case "delete_course": {
+        const id = String(body.id || "");
+        if (!id) return json({ error: "Missing id" }, 400);
+        const { error } = await supabase.from("courses").delete().eq("id", id);
+        if (error) return json({ error: error.message }, 500);
+        return json({ success: true });
+      }
+
+      // ---- Storage ----
+      case "create_upload_url": {
+        const path = String(body.path || "").replace(/^\/+/, "").slice(0, 256);
+        if (!path) return json({ error: "Missing path" }, 400);
+        const { data, error } = await supabase.storage
+          .from("course-media")
+          .createSignedUploadUrl(path);
+        if (error) return json({ error: error.message }, 500);
+        const { data: pub } = supabase.storage.from("course-media").getPublicUrl(path);
+        return json({ signed: data, publicUrl: pub.publicUrl });
+      }
+
+      default:
+        return json({ error: "Unknown action" }, 400);
+    }
+  } catch (e) {
+    console.error("admin-api error", e);
+    return json({ error: "Internal error" }, 500);
+  }
+});
