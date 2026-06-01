@@ -229,7 +229,7 @@ Deno.serve(async (req) => {
           .eq("course_id", courseId)
           .order("order", { ascending: true });
         if (error) return json({ error: error.message }, 500);
-        return json({ lessons: data });
+        return json({ lessons: data || [] });
       }
       case "create_lesson": {
         const courseId = String(body.course_id || "");
@@ -266,7 +266,11 @@ Deno.serve(async (req) => {
         for (const k of allowed) if (k in body) patch[k] = body[k];
         
         const { data, error } = await supabase
-          .from("lessons").update(patch).eq("id", id).select().single();
+          .from("lessons")
+          .update(patch)
+          .eq("id", id)
+          .select()
+          .single();
         if (error) return json({ error: error.message }, 500);
         return json({ lesson: data });
       }
@@ -295,6 +299,6 @@ Deno.serve(async (req) => {
     }
   } catch (e) {
     console.error("admin-api error", e);
-    return json({ error: "Internal error" }, 500);
+    return json({ error: String(e) }, 500);
   }
 });
