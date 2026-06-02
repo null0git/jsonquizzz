@@ -17,6 +17,7 @@ import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 import Learn from "./pages/Learn";
 import CourseDetail from "./pages/CourseDetail";
+import LessonView from "./pages/LessonView";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -46,6 +47,7 @@ const App = () => (
               <Route path="/terms" element={<Terms />} />
               <Route path="/learn" element={<Learn />} />
               <Route path="/learn/:slug" element={<CourseDetail />} />
+              <Route path="/learn/:slug/lesson/:lessonId" element={<LessonView />} />
               <Route path="/forrealbro" element={<AdminLogin />} />
               <Route path="/forrealbro" element={<AdminLayout />}>
                 <Route path="dashboard" element={<AdminDashboard />} />
