@@ -204,9 +204,8 @@ export default function LessonView() {
                     Last attempt: <strong>{score.score}</strong> / {score.total}
                   </div>
                 )}
-                <QuizProvider initialQuiz={current.embedded_quiz} mode="practice">
-                  <EmbeddedQuizScoreWatcher courseId={course.id} lessonId={current.id} />
-                  <QuizPlayer />
+                <QuizProvider>
+                  <EmbeddedQuiz quiz={current.embedded_quiz} courseId={course.id} lessonId={current.id} />
                 </QuizProvider>
               </CardContent>
             </Card>
