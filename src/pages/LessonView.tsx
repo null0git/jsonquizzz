@@ -45,22 +45,6 @@ function getYoutubeId(url: string): string | null {
   return m ? m[1] : null;
 }
 
-function EmbeddedQuizScoreWatcher({
-  courseId, lessonId,
-}: { courseId: string; lessonId: string }) {
-  const { isQuizComplete, getQuizResults } = useQuiz();
-  useEffect(() => {
-    if (isQuizComplete) {
-      try {
-        const r = getQuizResults();
-        const total = r.sections.reduce((s, sec) => s + sec.totalPoints, 0);
-        const earned = r.sections.reduce((s, sec) => s + sec.earnedPoints, 0);
-        saveQuizScore(courseId, lessonId, earned, total);
-      } catch (e) { console.error(e); }
-    }
-  }, [isQuizComplete, courseId, lessonId, getQuizResults]);
-  return null;
-}
 
 export default function LessonView() {
   const { slug, lessonId } = useParams<{ slug: string; lessonId: string }>();
