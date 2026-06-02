@@ -250,6 +250,8 @@ export type Database = {
           content: string
           content_type: string
           created_at: string
+          description: string | null
+          duration_minutes: number
           embedded_quiz: Json | null
           id: string
           module_id: string
@@ -262,6 +264,8 @@ export type Database = {
           content?: string
           content_type?: string
           created_at?: string
+          description?: string | null
+          duration_minutes?: number
           embedded_quiz?: Json | null
           id?: string
           module_id: string
@@ -274,6 +278,8 @@ export type Database = {
           content?: string
           content_type?: string
           created_at?: string
+          description?: string | null
+          duration_minutes?: number
           embedded_quiz?: Json | null
           id?: string
           module_id?: string
