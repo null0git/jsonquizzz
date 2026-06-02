@@ -13,6 +13,7 @@ import { ArrowLeft, Loader2, Save, Upload, Plus, Trash2, ChevronDown, ChevronUp,
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
 interface Course {

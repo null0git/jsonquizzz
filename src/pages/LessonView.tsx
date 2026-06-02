@@ -14,6 +14,24 @@ import {
 import { QuizProvider, useQuiz } from "@/context/QuizContext";
 import { QuizPlayer } from "@/components/quiz/QuizPlayer";
 
+function EmbeddedQuiz({
+  quiz, courseId, lessonId,
+}: { quiz: any; courseId: string; lessonId: string }) {
+  const { loadQuiz, isQuizComplete, getQuizResults } = useQuiz();
+  useEffect(() => { if (quiz) loadQuiz(quiz); }, [quiz, loadQuiz]);
+  useEffect(() => {
+    if (!isQuizComplete) return;
+    try {
+      const r = getQuizResults();
+      if (!r) return;
+      const total = r.sections.reduce((s: number, sec: any) => s + sec.totalPoints, 0);
+      const earned = r.sections.reduce((s: number, sec: any) => s + sec.earnedPoints, 0);
+      saveQuizScore(courseId, lessonId, earned, total);
+    } catch (e) { console.error(e); }
+  }, [isQuizComplete, courseId, lessonId, getQuizResults]);
+  return <QuizPlayer />;
+}
+
 interface Course { id: string; slug: string; title: string; }
 interface Module { id: string; course_id: string; title: string; sort_order: number; }
 interface Lesson {
