@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, NavLink, useNavigate, Link } from "react-router-dom";
 import { clearAdminSession, getAdminSession } from "@/lib/admin-client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, BookOpen, Settings, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, BookOpen, Settings, LogOut, Menu, X, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SEO } from "@/components/SEO";
 import { DarkModeToggle } from "@/components/DarkModeToggle";
@@ -10,6 +10,7 @@ import { DarkModeToggle } from "@/components/DarkModeToggle";
 const nav = [
   { to: "/forrealbro/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/forrealbro/courses", label: "Courses", icon: BookOpen },
+  { to: "/forrealbro/prompt", label: "Prompt generator", icon: Sparkles },
   { to: "/forrealbro/settings", label: "Settings", icon: Settings },
 ];
 
