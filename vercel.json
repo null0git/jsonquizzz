@@ -36,11 +36,6 @@
         }
       ]
     },
-    {
-      "source": "/(.*\\.(yml|yaml|toml|env|ini|conf|sh|bash))",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex" }
-      ]
-    }
+    
   ]
 }
