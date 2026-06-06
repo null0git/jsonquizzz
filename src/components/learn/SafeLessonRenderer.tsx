@@ -42,6 +42,11 @@ function renderHtmlSegment(raw: string, contentType: string): string {
 }
 
 export function SafeLessonRenderer({ content, contentType = "markdown" }: Props) {
+  const nodes = useMemo<ShortcodeNode[]>(
+    () => (contentType === "html_full" ? [] : splitShortcodes(content || "")),
+    [content, contentType],
+  );
+
   // Full HTML mode: render the entire content in a sandboxed iframe so it
   // supports complete HTML, CSS, and JavaScript (admin-controlled content).
   if (contentType === "html_full") {
@@ -56,7 +61,6 @@ export function SafeLessonRenderer({ content, contentType = "markdown" }: Props)
     );
   }
 
-  const nodes = useMemo<ShortcodeNode[]>(() => splitShortcodes(content || ""), [content]);
 
   return (
     <div className={PROSE_CLASSES}>
