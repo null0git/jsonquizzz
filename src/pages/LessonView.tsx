@@ -14,11 +14,43 @@ import {
 import { QuizProvider, useQuiz } from "@/context/QuizContext";
 import { QuizPlayer } from "@/components/quiz/QuizPlayer";
 
+function normalizeQuiz(raw: any): any | null {
+  if (!raw || typeof raw !== "object") return null;
+  const sections = Array.isArray(raw.sections) ? raw.sections : [];
+  return {
+    quizId: raw.quizId || `embedded-${Date.now()}`,
+    title: raw.title || "Practice quiz",
+    mode: raw.mode === "test" ? "test" : "practice",
+    timer: raw.timer,
+    theme: raw.theme,
+    settings: raw.settings,
+    ...raw,
+    sections: sections.map((s: any) => ({
+      ...s,
+      type: s?.type,
+      title: s?.title || "Questions",
+      questions: Array.isArray(s?.questions)
+        ? s.questions.map((q: any, i: number) => ({
+            id: q?.id || `${s?.type || "q"}-${i}`,
+            points: typeof q?.points === "number" ? q.points : 1,
+            explanation: q?.explanation || "",
+            ...q,
+            // Ensure each question has a type (fall back to section.type)
+            type: q?.type || s?.type,
+          }))
+        : [],
+    })),
+  };
+}
+
 function EmbeddedQuiz({
   quiz, courseId, lessonId,
 }: { quiz: any; courseId: string; lessonId: string }) {
   const { loadQuiz, isQuizComplete, getQuizResults } = useQuiz();
-  useEffect(() => { if (quiz) loadQuiz(quiz); }, [quiz, loadQuiz]);
+  useEffect(() => {
+    const normalized = normalizeQuiz(quiz);
+    if (normalized) loadQuiz(normalized);
+  }, [quiz, loadQuiz]);
   useEffect(() => {
     if (!isQuizComplete) return;
     try {

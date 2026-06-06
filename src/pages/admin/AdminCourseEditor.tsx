@@ -478,7 +478,8 @@ export default function AdminCourseEditor() {
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="markdown">Markdown</SelectItem>
-                        <SelectItem value="html">HTML</SelectItem>
+                        <SelectItem value="html">HTML (sanitized)</SelectItem>
+                        <SelectItem value="html_full">Full HTML/CSS/JS (sandboxed iframe)</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -495,15 +496,24 @@ export default function AdminCourseEditor() {
                 </div>
                 <div>
                   <Label>Content ({editingLesson.content_type})</Label>
-                  <Textarea rows={10} className="font-mono text-xs"
-                    placeholder={editingLesson.content_type === "markdown"
-                      ? "# Heading\n\nText, `code`, $math$, images, [youtube](https://youtu.be/...)"
-                      : "<p>HTML…</p>"}
+                  <Textarea rows={12} className="font-mono text-xs"
+                    placeholder={
+                      editingLesson.content_type === "markdown"
+                        ? `# Heading\n\nText, code, $math$, images.\n\n[[question type="mcq" q="2+2?" options="3|4|5" answer="4" explain="basic"]]\n[[file title="Worksheet PDF" url="https://example.com/worksheet.pdf" as="button"]]`
+                        : editingLesson.content_type === "html_full"
+                          ? `<!doctype html>\n<html><head><style>body{font-family:sans-serif}</style></head>\n<body><h1>Hello</h1><script>console.log("works")</script></body></html>`
+                          : `<p>HTML…</p>\n[[question type="truefalse" q="Sky is blue" answer="true"]]\n[[file title="Notes" url="https://…" as="card" desc="PDF, 2 pages"]]`
+                    }
                     value={editingLesson.content}
                     onChange={(e) => setEditingLesson({ ...editingLesson, content: e.target.value })} />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Shortcodes (in markdown / html mode):<br />
+                    <code>{`[[question type="mcq|truefalse|short" q="…" options="A|B|C" answer="A" explain="…"]]`}</code><br />
+                    <code>{`[[file title="…" url="https://…" as="button|link|card" desc="…"]]`}</code>
+                  </p>
                 </div>
                 <div>
-                  <Label>Embedded quiz JSON (optional)</Label>
+                  <Label>Embedded final quiz JSON (optional)</Label>
                   <Textarea rows={6} className="font-mono text-xs"
                     placeholder='{ "quizId": "...", "title": "...", "sections": [...] }'
                     value={editingLesson.embedded_quiz ? JSON.stringify(editingLesson.embedded_quiz, null, 2) : ""}
@@ -513,7 +523,6 @@ export default function AdminCourseEditor() {
                       try {
                         setEditingLesson({ ...editingLesson, embedded_quiz: JSON.parse(v) });
                       } catch {
-                        // keep raw text — store later attempt
                         setEditingLesson({ ...editingLesson, embedded_quiz: v as any });
                       }
                     }} />
