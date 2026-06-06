@@ -218,7 +218,7 @@ Deno.serve(async (req) => {
         const { data: existing } = await supabase
           .from("course_modules").select("sort_order").eq("course_id", courseId)
           .order("sort_order", { ascending: false }).limit(1);
-        const nextOrder = (existing && existing[0]?.sort_order ?? -1) + 1;
+        const nextOrder = ((existing?.[0]?.sort_order) ?? -1) + 1;
         const { data, error } = await supabase
           .from("course_modules")
           .insert({ course_id: courseId, title, description, sort_order: nextOrder })
@@ -262,7 +262,7 @@ Deno.serve(async (req) => {
         const { data: existing } = await supabase
           .from("lessons").select("sort_order").eq("module_id", moduleId)
           .order("sort_order", { ascending: false }).limit(1);
-        const nextOrder = (existing && existing[0]?.sort_order ?? -1) + 1;
+        const nextOrder = ((existing?.[0]?.sort_order) ?? -1) + 1;
         const { data, error } = await supabase
           .from("lessons")
           .insert({
