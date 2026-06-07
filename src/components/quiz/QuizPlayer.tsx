@@ -54,6 +54,41 @@ export function QuizPlayer({ shareId }: QuizPlayerProps) {
     if (isQuizComplete) finalizeAnalytics();
   }, [isQuizComplete, finalizeAnalytics]);
 
+  // Global keyboard shortcuts: ArrowRight/Enter = Next (when answered),
+  // ArrowLeft = Previous, S = Skip (test mode, unanswered)
+  useEffect(() => {
+    if (!quiz || isQuizComplete) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const section = quiz.sections[currentSectionIndex];
+      const q = section?.questions[currentQuestionIndex];
+      if (!q) return;
+      const answered = questionResults.has(q.id);
+
+      if ((e.key === 'ArrowRight' || e.key === 'Enter') && answered) {
+        e.preventDefault();
+        nextQuestion();
+      } else if (e.key === 'ArrowLeft') {
+        if (currentQuestionIndex > 0) {
+          e.preventDefault();
+          navigateToQuestion(currentSectionIndex, currentQuestionIndex - 1);
+        } else if (currentSectionIndex > 0) {
+          e.preventDefault();
+          const prevSec = quiz.sections[currentSectionIndex - 1];
+          navigateToQuestion(currentSectionIndex - 1, prevSec.questions.length - 1);
+        }
+      } else if ((e.key === 's' || e.key === 'S') && !answered && quiz.mode === 'test') {
+        e.preventDefault();
+        handleSkipQuestion();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [quiz, isQuizComplete, currentSectionIndex, currentQuestionIndex, questionResults, nextQuestion, navigateToQuestion, handleSkipQuestion]);
+
   const handleTimeUp = useCallback(() => {
     setIsTimerPaused(true);
     if (quiz?.timer?.autoSubmit) setShowTimeUpDialog(false);
