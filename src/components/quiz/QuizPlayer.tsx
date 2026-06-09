@@ -6,6 +6,7 @@ import { QuizResults } from './QuizResults';
 import { QuizReview } from './QuizReview';
 import { QuizTimer } from './QuizTimer';
 import { ShareQuizDialog } from './ShareQuizDialog';
+import { ExamExportDialog } from './ExamExportDialog';
 import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { useQuiz } from '@/context/QuizContext';
 import { useQuizAnalytics } from '@/hooks/useQuizAnalytics';
@@ -163,6 +164,7 @@ export function QuizPlayer({ shareId }: QuizPlayerProps) {
                 <ListChecks className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
               <ShareQuizDialog quiz={quiz} />
+              <ExamExportDialog quiz={quiz} />
               <Button variant="ghost" size="icon" onClick={resetQuiz} className="rounded-full h-8 w-8 sm:h-9 sm:w-9" title="Restart">
                 <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
