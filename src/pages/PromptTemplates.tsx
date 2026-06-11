@@ -38,7 +38,8 @@ import {
   Image,
   Music,
   Video,
-  Layers
+  Layers,
+  Wand2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
@@ -1676,7 +1677,7 @@ function PromptTemplatesContent() {
             </CardContent>
           </Card>
 
-          {/* Prompt Builder CTA */}
+          {/* Prompt Builder + AI Quiz Kit CTA */}
           <Card className="bg-primary/5 border-primary/30">
             <CardContent className="flex flex-col sm:flex-row items-center gap-4 pt-6">
               <div className="p-3 bg-primary/10 rounded-lg">
@@ -1685,15 +1686,23 @@ function PromptTemplatesContent() {
               <div className="flex-1 text-center sm:text-left">
                 <p className="font-medium">Want a fully customized prompt?</p>
                 <p className="text-sm text-muted-foreground">
-                  Use our interactive Prompt Builder to configure every detail — question types, Bloom's taxonomy, language, timer, and more.
+                  Use our interactive Prompt Builder, or grab the AI Quiz Kit to teach NotebookLM / ChatGPT / Gemini / Claude the JsonQuizzz schema in one upload.
                 </p>
               </div>
-              <Button asChild>
-                <Link to="/prompt-builder">
-                  <Sparkles className="h-4 w-4 mr-2" />
-                  Open Prompt Builder
-                </Link>
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <Button asChild>
+                  <Link to="/prompt-builder">
+                    <Sparkles className="h-4 w-4 mr-2" />
+                    Open Prompt Builder
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/ai-quiz-kit">
+                    <Wand2 className="h-4 w-4 mr-2" />
+                    AI Quiz Kit
+                  </Link>
+                </Button>
+              </div>
             </CardContent>
           </Card>
 
