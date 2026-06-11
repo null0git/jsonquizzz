@@ -18,6 +18,7 @@ import NotFound from "./pages/NotFound";
 import Learn from "./pages/Learn";
 import CourseDetail from "./pages/CourseDetail";
 import LessonView from "./pages/LessonView";
+import AiQuizKitPage from "./pages/AiQuizKitPage";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -50,6 +51,7 @@ const App = () => (
               <Route path="/learn" element={<Learn />} />
               <Route path="/learn/:slug" element={<CourseDetail />} />
               <Route path="/learn/:slug/lesson/:lessonId" element={<LessonView />} />
+              <Route path="/ai-quiz-kit" element={<AiQuizKitPage />} />
               <Route path="/forrealbro" element={<AdminLogin />} />
               <Route path="/forrealbro" element={<AdminLayout />}>
                 <Route path="dashboard" element={<AdminDashboard />} />
