@@ -25,6 +25,7 @@ import AdminCourses from "./pages/admin/AdminCourses";
 import AdminCourseEditor from "./pages/admin/AdminCourseEditor";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminPromptGenerator from "./pages/admin/AdminPromptGenerator";
+import AdminAiSpec from "./pages/admin/AdminAiSpec";
 
 const queryClient = new QueryClient();
 
@@ -55,6 +56,7 @@ const App = () => (
                 <Route path="courses" element={<AdminCourses />} />
                 <Route path="courses/:id" element={<AdminCourseEditor />} />
                 <Route path="prompt" element={<AdminPromptGenerator />} />
+                <Route path="ai-spec" element={<AdminAiSpec />} />
                 <Route path="settings" element={<AdminSettings />} />
               </Route>
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
