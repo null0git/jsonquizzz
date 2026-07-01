@@ -327,7 +327,7 @@ function CodeBlock({ lang, value }: { lang: string; value: string }) {
 
 function MathSpan({ text }: { text: string }) {
   const html = useMemo(() => renderMathToHtml(text), [text]);
-  if (!text.includes('$')) {
+  if (!text.includes('$') && !text.includes('[')) {
     return <>{text}</>;
   }
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
@@ -340,7 +340,8 @@ export function RichText({ text: rawText, className, as: Tag = 'span' }: RichTex
     if (!text) return [];
     const hasCode = text.includes('```') || text.includes('`');
     const hasMath = text.includes('$');
-    if (!hasCode && !hasMath) return null;
+    const hasBb = text.includes('[');
+    if (!hasCode && !hasMath && !hasBb) return null;
     return splitCodeSegments(text);
   }, [text]);
 
