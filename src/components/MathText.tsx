@@ -96,7 +96,7 @@ function renderKatex(latex: string, displayMode: boolean): string {
 }
 
 function renderMathToHtml(text: string): string {
-  if (!text.includes('$')) return escapeHtml(text);
+  if (!text.includes('$')) return applyBbcode(escapeHtml(text));
   // Process math, escape the rest
   const parts: string[] = [];
   let lastIndex = 0;
@@ -121,12 +121,12 @@ function renderMathToHtml(text: string): string {
 
   for (const seg of all) {
     if (seg.start > lastIndex) {
-      parts.push(escapeHtml(text.slice(lastIndex, seg.start)));
+      parts.push(applyBbcode(escapeHtml(text.slice(lastIndex, seg.start))));
     }
     parts.push(seg.html);
     lastIndex = seg.end;
   }
-  if (lastIndex < text.length) parts.push(escapeHtml(text.slice(lastIndex)));
+  if (lastIndex < text.length) parts.push(applyBbcode(escapeHtml(text.slice(lastIndex))));
   return parts.join('');
 }
 
@@ -137,6 +137,97 @@ function escapeHtml(s: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
+}
+
+// ---------------------------------------------------------------------------
+// Rich-text shortcodes (BBCode-style). Operates on already-escaped HTML so
+// the tag values themselves can never inject markup.
+//
+//  [b] [i] [u] [s] [mark] [sup] [sub] [br]
+//  [color=#hex|name]…[/color]     [bg=#hex|name]…[/bg]
+//  [size=8-96]…[/size]            [font=Georgia|serif|…]…[/font]
+//  [align=left|center|right|justify]…[/align]
+//  [kbd]…[/kbd]                   [small]…[/small]  [big]…[/big]
+//  [spoiler]…[/spoiler]           [quote]…[/quote]
+// ---------------------------------------------------------------------------
+const HEX_RE = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+const NAMED_COLORS = new Set([
+  'red','green','blue','yellow','orange','purple','pink','brown','black','white',
+  'gray','grey','cyan','magenta','lime','teal','navy','maroon','olive','silver','gold',
+]);
+const SAFE_FONTS = new Set([
+  'serif','sans-serif','monospace','cursive','fantasy','system-ui','ui-monospace',
+  'georgia','arial','helvetica','times','times new roman','courier','courier new',
+  'verdana','tahoma','trebuchet ms','palatino','garamond','impact','comic sans ms',
+]);
+const ALIGNS = new Set(['left','center','right','justify']);
+
+function safeColor(raw: string): string | null {
+  const v = raw.trim().toLowerCase();
+  if (HEX_RE.test(v)) return v;
+  if (NAMED_COLORS.has(v)) return v;
+  const rgb = v.match(/^rgba?\(\s*[\d.\s,%/]+\)$/);
+  return rgb ? v : null;
+}
+function safeFont(raw: string): string | null {
+  const v = raw.trim().toLowerCase().replace(/^['"]|['"]$/g, '');
+  if (!/^[a-z0-9 ,\-]+$/.test(v)) return null;
+  // Accept any comma-separated list where each family is in SAFE_FONTS or a generic word.
+  const families = v.split(',').map((f) => f.trim()).filter(Boolean);
+  return families.every((f) => SAFE_FONTS.has(f)) ? families.map((f) => `'${f}'`).join(',') : null;
+}
+function safeSize(raw: string): string | null {
+  const n = parseInt(raw, 10);
+  return Number.isFinite(n) && n >= 8 && n <= 96 ? `${n}px` : null;
+}
+
+function applyBbcode(html: string): string {
+  if (!html || html.indexOf('[') === -1) return html;
+  let out = html;
+  // Self-closing
+  out = out.replace(/\[br\s*\/?\]/gi, '<br/>');
+  // Simple pairs
+  const pairs: Array<[RegExp, string]> = [
+    [/\[b\]([\s\S]*?)\[\/b\]/gi, '<strong>$1</strong>'],
+    [/\[i\]([\s\S]*?)\[\/i\]/gi, '<em>$1</em>'],
+    [/\[u\]([\s\S]*?)\[\/u\]/gi, '<span style="text-decoration:underline">$1</span>'],
+    [/\[s\]([\s\S]*?)\[\/s\]/gi, '<s>$1</s>'],
+    [/\[mark\]([\s\S]*?)\[\/mark\]/gi, '<mark>$1</mark>'],
+    [/\[sup\]([\s\S]*?)\[\/sup\]/gi, '<sup>$1</sup>'],
+    [/\[sub\]([\s\S]*?)\[\/sub\]/gi, '<sub>$1</sub>'],
+    [/\[kbd\]([\s\S]*?)\[\/kbd\]/gi, '<kbd class="px-1.5 py-0.5 rounded border bg-muted text-[0.85em] font-mono">$1</kbd>'],
+    [/\[small\]([\s\S]*?)\[\/small\]/gi, '<span style="font-size:0.85em">$1</span>'],
+    [/\[big\]([\s\S]*?)\[\/big\]/gi, '<span style="font-size:1.25em">$1</span>'],
+    [/\[spoiler\]([\s\S]*?)\[\/spoiler\]/gi, '<span class="bg-foreground text-foreground rounded px-1 hover:bg-transparent transition-colors" title="Hover to reveal">$1</span>'],
+    [/\[quote\]([\s\S]*?)\[\/quote\]/gi, '<blockquote class="border-l-4 border-primary/40 pl-3 my-2 italic text-muted-foreground">$1</blockquote>'],
+  ];
+  for (const [re, sub] of pairs) {
+    // Run repeatedly to support nesting.
+    let prev;
+    do { prev = out; out = out.replace(re, sub); } while (out !== prev);
+  }
+  // Attribute tags — values validated to prevent CSS injection.
+  out = out.replace(/\[color=([^\]]{1,40})\]([\s\S]*?)\[\/color\]/gi, (_m, c, inner) => {
+    const col = safeColor(String(c));
+    return col ? `<span style="color:${col}">${inner}</span>` : inner;
+  });
+  out = out.replace(/\[bg=([^\]]{1,40})\]([\s\S]*?)\[\/bg\]/gi, (_m, c, inner) => {
+    const col = safeColor(String(c));
+    return col ? `<span style="background-color:${col};padding:0 .2em;border-radius:.2em">${inner}</span>` : inner;
+  });
+  out = out.replace(/\[size=([^\]]{1,6})\]([\s\S]*?)\[\/size\]/gi, (_m, s, inner) => {
+    const sz = safeSize(String(s));
+    return sz ? `<span style="font-size:${sz}">${inner}</span>` : inner;
+  });
+  out = out.replace(/\[font=([^\]]{1,60})\]([\s\S]*?)\[\/font\]/gi, (_m, f, inner) => {
+    const font = safeFont(String(f));
+    return font ? `<span style="font-family:${font}">${inner}</span>` : inner;
+  });
+  out = out.replace(/\[align=([^\]]{1,10})\]([\s\S]*?)\[\/align\]/gi, (_m, a, inner) => {
+    const v = String(a).trim().toLowerCase();
+    return ALIGNS.has(v) ? `<div style="text-align:${v}">${inner}</div>` : inner;
+  });
+  return out;
 }
 
 function OutputBlock({ value, label }: { value: string; label: string }) {
@@ -236,7 +327,7 @@ function CodeBlock({ lang, value }: { lang: string; value: string }) {
 
 function MathSpan({ text }: { text: string }) {
   const html = useMemo(() => renderMathToHtml(text), [text]);
-  if (!text.includes('$')) {
+  if (!text.includes('$') && !text.includes('[')) {
     return <>{text}</>;
   }
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
@@ -249,7 +340,8 @@ export function RichText({ text: rawText, className, as: Tag = 'span' }: RichTex
     if (!text) return [];
     const hasCode = text.includes('```') || text.includes('`');
     const hasMath = text.includes('$');
-    if (!hasCode && !hasMath) return null;
+    const hasBb = text.includes('[');
+    if (!hasCode && !hasMath && !hasBb) return null;
     return splitCodeSegments(text);
   }, [text]);
 
