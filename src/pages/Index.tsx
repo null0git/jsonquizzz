@@ -6,7 +6,7 @@ import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { RatingDialog } from '@/components/rating/RatingDialog';
 import { TestimonialsCarousel } from '@/components/rating/TestimonialsCarousel';
 import { Button } from '@/components/ui/button';
-import { Sparkles, HelpCircle, GraduationCap } from 'lucide-react';
+import { Sparkles, HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { QuizSEO } from '@/components/QuizSEO';
@@ -29,13 +29,6 @@ function QuizContent() {
               <RatingDialog />
               <DarkModeToggle />
               <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3">
-                <Link to="/learn">
-                  <GraduationCap className="h-4 w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Learn</span>
-                  <span className="sm:hidden ml-1">Learn</span>
-                </Link>
-              </Button>
-              <Button variant="outline" size="sm" asChild className="text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3">
                 <Link to="/prompt-templates">
                   <Sparkles className="h-4 w-4 sm:mr-2" />
                   <span className="hidden sm:inline">Prompt Templates</span>
@@ -57,7 +50,7 @@ function QuizContent() {
           <footer className="border-t mt-8 py-6 px-4 text-center text-xs sm:text-sm text-muted-foreground">
             <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-4 gap-y-2 mb-3">
               <a href="/" className="hover:text-foreground underline-offset-2 hover:underline">Home</a>
-              <a href="/learn" className="hover:text-foreground underline-offset-2 hover:underline">Learn</a>
+              <a href="/about" className="hover:text-foreground underline-offset-2 hover:underline">About</a>
               <a href="/prompt-templates" className="hover:text-foreground underline-offset-2 hover:underline">Prompt Templates</a>
               <a href="/prompt-builder" className="hover:text-foreground underline-offset-2 hover:underline">Prompt Builder</a>
               <a href="/how-to-use" className="hover:text-foreground underline-offset-2 hover:underline">How to Use</a>

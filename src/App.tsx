@@ -30,10 +30,8 @@ const HowToUse = lazy(() => import("./pages/HowToUse"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const Learn = lazy(() => import("./pages/Learn"));
-const CourseDetail = lazy(() => import("./pages/CourseDetail"));
-const LessonView = lazy(() => import("./pages/LessonView"));
 const AiQuizKitPage = lazy(() => import("./pages/AiQuizKitPage"));
+const About = lazy(() => import("./pages/About"));
 
 // Admin bundle — kept fully isolated from the public app.
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
@@ -44,6 +42,7 @@ const AdminCourseEditor = lazy(() => import("./pages/admin/AdminCourseEditor"));
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 const AdminPromptGenerator = lazy(() => import("./pages/admin/AdminPromptGenerator"));
 const AdminAiSpec = lazy(() => import("./pages/admin/AdminAiSpec"));
+const AdminAbout = lazy(() => import("./pages/admin/AdminAbout"));
 
 // Single QueryClient instance with conservative defaults that work well for
 // a mostly-static content app backed by Supabase.
@@ -80,9 +79,7 @@ const App = () => {
                   <Route path="/how-to-use" element={<HowToUse />} />
                   <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                   <Route path="/terms" element={<Terms />} />
-                  <Route path="/learn" element={<Learn />} />
-                  <Route path="/learn/:slug" element={<CourseDetail />} />
-                  <Route path="/learn/:slug/lesson/:lessonId" element={<LessonView />} />
+                  <Route path="/about" element={<About />} />
                   <Route path="/ai-quiz-kit" element={<AiQuizKitPage />} />
                   <Route path="/forrealbro" element={<AdminLogin />} />
                   <Route path="/forrealbro" element={<AdminLayout />}>
@@ -91,6 +88,7 @@ const App = () => {
                     <Route path="courses/:id" element={<AdminCourseEditor />} />
                     <Route path="prompt" element={<AdminPromptGenerator />} />
                     <Route path="ai-spec" element={<AdminAiSpec />} />
+                    <Route path="about" element={<AdminAbout />} />
                     <Route path="settings" element={<AdminSettings />} />
                   </Route>
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

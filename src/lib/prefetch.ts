@@ -27,7 +27,7 @@ const inflight = new Set<string>();
 
 function matchKey(path: string): string | null {
   if (IMPORTERS[path]) return path;
-  // Handle nested paths like /learn/foo or /practice/xyz.
+  // Handle nested paths like /practice/xyz.
   const first = "/" + (path.split("/")[1] ?? "");
   return IMPORTERS[first] ? first : null;
 }
@@ -45,7 +45,7 @@ const TOP_ROUTES = [
   "/prompt-templates",
   "/how-to-use",
   "/faq",
-  "/learn",
+  "/about",
   "/ai-quiz-kit",
 ];
 
