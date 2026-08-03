@@ -51,11 +51,8 @@ function QuizContent() {
             </div>
           </div>
           <JsonInput onQuizLoad={loadQuiz} />
-          <IframeBannerAd />
           <TestimonialsCarousel />
-          <NativeBannerAd />
-          <SponsoredLink />
-          <SponsoredLink2 />
+
 
           <footer className="border-t mt-8 py-6 px-4 text-center text-xs sm:text-sm text-muted-foreground">
             <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-4 gap-y-2 mb-3">
