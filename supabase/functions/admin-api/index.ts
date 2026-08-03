@@ -295,7 +295,85 @@ Deno.serve(async (req) => {
         return json({ success: true });
       }
 
+      // ---- About page ----
+      case "get_about": {
+        let { data: profile } = await supabase
+          .from("about_profile").select("*").limit(1).maybeSingle();
+        if (!profile) {
+          const { data: created, error: cErr } = await supabase
+            .from("about_profile").insert({}).select().single();
+          if (cErr) return json({ error: cErr.message }, 500);
+          profile = created;
+        }
+        const { data: links, error } = await supabase
+          .from("about_links").select("*").order("sort_order", { ascending: true });
+        if (error) return json({ error: error.message }, 500);
+        return json({ profile, links: links || [] });
+      }
+      case "update_about": {
+        const textFields = [
+          "name","headline","avatar_url","bio","why_built","mission",
+          "platform_info","email","location",
+        ];
+        const boolFields = [
+          "page_visible","name_visible","headline_visible","avatar_visible","bio_visible",
+          "why_built_visible","mission_visible","platform_info_visible","email_visible",
+          "location_visible","links_visible",
+        ];
+        const patch: Record<string, unknown> = {};
+        for (const k of textFields) if (k in body) patch[k] = String(body[k] ?? "").slice(0, 8000);
+        for (const k of boolFields) if (k in body) patch[k] = Boolean(body[k]);
+
+        const { data: existing } = await supabase
+          .from("about_profile").select("id").limit(1).maybeSingle();
+        if (!existing) {
+          const { data, error } = await supabase
+            .from("about_profile").insert(patch).select().single();
+          if (error) return json({ error: error.message }, 500);
+          return json({ profile: data });
+        }
+        const { data, error } = await supabase
+          .from("about_profile").update(patch).eq("id", existing.id).select().single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ profile: data });
+      }
+      case "create_about_link": {
+        const row = {
+          label: String(body.label || "").slice(0, 100),
+          url: String(body.url || "").slice(0, 1000),
+          icon: String(body.icon || "link").slice(0, 40),
+          sort_order: Number(body.sort_order ?? 0) || 0,
+          is_visible: body.is_visible === undefined ? true : Boolean(body.is_visible),
+        };
+        const { data, error } = await supabase
+          .from("about_links").insert(row).select().single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ link: data });
+      }
+      case "update_about_link": {
+        const id = String(body.id || "");
+        if (!id) return json({ error: "Missing id" }, 400);
+        const patch: Record<string, unknown> = {};
+        if ("label" in body) patch.label = String(body.label ?? "").slice(0, 100);
+        if ("url" in body) patch.url = String(body.url ?? "").slice(0, 1000);
+        if ("icon" in body) patch.icon = String(body.icon ?? "link").slice(0, 40);
+        if ("sort_order" in body) patch.sort_order = Number(body.sort_order) || 0;
+        if ("is_visible" in body) patch.is_visible = Boolean(body.is_visible);
+        const { data, error } = await supabase
+          .from("about_links").update(patch).eq("id", id).select().single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ link: data });
+      }
+      case "delete_about_link": {
+        const id = String(body.id || "");
+        if (!id) return json({ error: "Missing id" }, 400);
+        const { error } = await supabase.from("about_links").delete().eq("id", id);
+        if (error) return json({ error: error.message }, 500);
+        return json({ success: true });
+      }
+
       // ---- Storage ----
+
       case "create_upload_url": {
         const path = String(body.path || "").replace(/^\/+/, "").slice(0, 256);
         if (!path) return json({ error: "Missing path" }, 400);
