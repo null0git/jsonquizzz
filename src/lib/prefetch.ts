@@ -15,7 +15,7 @@ const IMPORTERS: Record<string, Importer> = {
   "/prompt-builder": () => import("@/pages/PromptBuilder"),
   "/how-to-use": () => import("@/pages/HowToUse"),
   "/faq": () => import("@/pages/FAQ"),
-  "/learn": () => import("@/pages/Learn"),
+  "/about": () => import("@/pages/About"),
   "/ai-quiz-kit": () => import("@/pages/AiQuizKitPage"),
   "/ratings-analytics": () => import("@/pages/RatingsAnalytics"),
   "/practice": () => import("@/pages/PracticeQuiz"),
@@ -27,7 +27,7 @@ const inflight = new Set<string>();
 
 function matchKey(path: string): string | null {
   if (IMPORTERS[path]) return path;
-  // Handle nested paths like /learn/foo or /practice/xyz.
+  // Handle nested paths like /practice/xyz.
   const first = "/" + (path.split("/")[1] ?? "");
   return IMPORTERS[first] ? first : null;
 }
@@ -45,7 +45,7 @@ const TOP_ROUTES = [
   "/prompt-templates",
   "/how-to-use",
   "/faq",
-  "/learn",
+  "/about",
   "/ai-quiz-kit",
 ];
 
