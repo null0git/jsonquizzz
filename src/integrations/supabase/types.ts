@@ -14,6 +14,117 @@ export type Database = {
   }
   public: {
     Tables: {
+      about_links: {
+        Row: {
+          created_at: string
+          icon: string
+          id: string
+          is_visible: boolean
+          label: string
+          sort_order: number
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          icon?: string
+          id?: string
+          is_visible?: boolean
+          label?: string
+          sort_order?: number
+          updated_at?: string
+          url?: string
+        }
+        Update: {
+          created_at?: string
+          icon?: string
+          id?: string
+          is_visible?: boolean
+          label?: string
+          sort_order?: number
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      about_profile: {
+        Row: {
+          avatar_url: string
+          avatar_visible: boolean
+          bio: string
+          bio_visible: boolean
+          created_at: string
+          email: string
+          email_visible: boolean
+          headline: string
+          headline_visible: boolean
+          id: string
+          links_visible: boolean
+          location: string
+          location_visible: boolean
+          mission: string
+          mission_visible: boolean
+          name: string
+          name_visible: boolean
+          page_visible: boolean
+          platform_info: string
+          platform_info_visible: boolean
+          updated_at: string
+          why_built: string
+          why_built_visible: boolean
+        }
+        Insert: {
+          avatar_url?: string
+          avatar_visible?: boolean
+          bio?: string
+          bio_visible?: boolean
+          created_at?: string
+          email?: string
+          email_visible?: boolean
+          headline?: string
+          headline_visible?: boolean
+          id?: string
+          links_visible?: boolean
+          location?: string
+          location_visible?: boolean
+          mission?: string
+          mission_visible?: boolean
+          name?: string
+          name_visible?: boolean
+          page_visible?: boolean
+          platform_info?: string
+          platform_info_visible?: boolean
+          updated_at?: string
+          why_built?: string
+          why_built_visible?: boolean
+        }
+        Update: {
+          avatar_url?: string
+          avatar_visible?: boolean
+          bio?: string
+          bio_visible?: boolean
+          created_at?: string
+          email?: string
+          email_visible?: boolean
+          headline?: string
+          headline_visible?: boolean
+          id?: string
+          links_visible?: boolean
+          location?: string
+          location_visible?: boolean
+          mission?: string
+          mission_visible?: boolean
+          name?: string
+          name_visible?: boolean
+          page_visible?: boolean
+          platform_info?: string
+          platform_info_visible?: boolean
+          updated_at?: string
+          why_built?: string
+          why_built_visible?: boolean
+        }
+        Relationships: []
+      }
       admin_credentials: {
         Row: {
           email: string
