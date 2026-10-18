@@ -4,6 +4,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -12,6 +13,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Share2, Copy, Check, Download, QrCode, Clock, Shield, Link2, AlertCircle, Loader2 } from 'lucide-react';
 import type { Quiz } from '@/types/quiz';
 import { saveQuizForSharing, getTimeUntilExpiration } from '@/lib/quiz-storage';
+import { getQuizEmbedLink, getQuizIframeCode } from '@/lib/quiz-embed';
 
 interface ShareQuizDialogProps {
   quiz: Quiz;
@@ -25,6 +27,7 @@ interface ShareData {
 
 export function ShareQuizDialog({ quiz }: ShareQuizDialogProps) {
   const [copied, setCopied] = useState(false);
+  const [embedCopied, setEmbedCopied] = useState<'link' | 'code' | null>(null);
   const [showQR, setShowQR] = useState(false);
   const [shareData, setShareData] = useState<ShareData | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -37,6 +40,18 @@ export function ShareQuizDialog({ quiz }: ShareQuizDialogProps) {
   });
 
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  const embedLink = shareData ? getQuizEmbedLink(shareData.link) : '';
+  const iframeCode = embedLink ? getQuizIframeCode(embedLink) : '';
+
+  const handleCopyEmbed = async (kind: 'link' | 'code') => {
+    try {
+      await navigator.clipboard.writeText(kind === 'link' ? embedLink : iframeCode);
+      setEmbedCopied(kind);
+      setTimeout(() => setEmbedCopied(null), 2000);
+    } catch {
+      setError('Could not copy automatically. Select the text and copy it manually.');
+    }
+  };
 
   const handleGenerateLink = async () => {
     setIsGenerating(true);
@@ -112,8 +127,9 @@ export function ShareQuizDialog({ quiz }: ShareQuizDialogProps) {
         </DialogHeader>
 
         <Tabs defaultValue="link" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="link">Share Link</TabsTrigger>
+            <TabsTrigger value="embed">Embed</TabsTrigger>
             <TabsTrigger value="export">Export</TabsTrigger>
           </TabsList>
 
@@ -192,6 +208,38 @@ export function ShareQuizDialog({ quiz }: ShareQuizDialogProps) {
                 </Button>
               </>
             )}
+          </TabsContent>
+
+          <TabsContent value="embed" className="space-y-4">
+            {error && <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertDescription>{error}</AlertDescription></Alert>}
+            {!shareData ? (
+              <Button onClick={handleGenerateLink} disabled={isGenerating} className="w-full gap-2">
+                {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
+                {isGenerating ? 'Generating...' : 'Generate Embed Link'}
+              </Button>
+            ) : <>
+              <div className="space-y-2">
+                <Label htmlFor="embed-link">Embed Link</Label>
+                <div className="flex gap-2">
+                  <Input id="embed-link" value={embedLink} readOnly className="min-w-0 font-mono text-xs" onFocus={event => event.target.select()} />
+                  <Button variant="outline" size="icon" className="shrink-0" aria-label="Copy embed link" onClick={() => handleCopyEmbed('link')}>
+                    {embedCopied === 'link' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="iframe-code">HTML iframe</Label>
+                <Textarea id="iframe-code" readOnly value={iframeCode} className="min-h-[140px] font-mono text-xs break-all" onFocus={event => event.target.select()} />
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" className="gap-2" onClick={() => handleCopyEmbed('code')}>
+                    {embedCopied === 'code' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    {embedCopied === 'code' ? 'Copied' : 'Copy iframe'}
+                  </Button>
+                  <Button variant="outline" asChild><a href={embedLink} target="_blank" rel="noopener noreferrer">Preview Quiz</a></Button>
+                </div>
+              </div>
+              <Alert><Clock className="h-4 w-4" /><AlertDescription>Expires in <strong>{getTimeUntilExpiration(shareData.expiresAt.toISOString())}</strong></AlertDescription></Alert>
+            </>}
           </TabsContent>
 
           <TabsContent value="export" className="space-y-4">
