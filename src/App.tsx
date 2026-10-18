@@ -74,6 +74,7 @@ const App = () => {
                   <Route path="/prompt-templates" element={<PromptTemplates />} />
                   <Route path="/prompt-builder" element={<PromptBuilder />} />
                   <Route path="/practice/:quizId" element={<PracticeQuiz />} />
+                  <Route path="/embed/:quizId" element={<PracticeQuiz embedded />} />
                   <Route path="/faq" element={<FAQ />} />
                   <Route path="/ratings-analytics" element={<RatingsAnalytics />} />
                   <Route path="/how-to-use" element={<HowToUse />} />

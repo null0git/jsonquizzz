@@ -14,7 +14,7 @@ import { validateQuizJson, parseQuiz } from '@/lib/quiz-validator';
 import { Link } from 'react-router-dom';
 import { loadSharedQuiz } from '@/lib/quiz-storage';
 
-function PracticeContent() {
+function PracticeContent({ embedded = false }: { embedded?: boolean }) {
   const { quizId } = useParams<{ quizId: string }>();
   const [searchParams] = useSearchParams();
   const { quiz, loadQuiz } = useQuiz();
@@ -62,6 +62,9 @@ function PracticeContent() {
       }
       setLoading(false);
       setHasLoaded(true);
+    }).catch(() => {
+      setError('Unable to load this quiz. Please try again.');
+      setLoading(false);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizId, hasLoaded]);
@@ -101,7 +104,7 @@ function PracticeContent() {
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>{error}</AlertDescription>
             </Alert>
-            <Button asChild className="w-full mt-4"><Link to="/">Go to Home</Link></Button>
+            {embedded ? <Button className="w-full mt-4" onClick={() => window.location.reload()}>Try Again</Button> : <Button asChild className="w-full mt-4"><Link to="/">Go to Home</Link></Button>}
           </CardContent>
         </Card>
       </div>
@@ -109,6 +112,9 @@ function PracticeContent() {
   }
 
   if (showJsonInput && !quiz) {
+    if (embedded) return <div className="min-h-screen bg-background p-6 flex items-center justify-center">
+      <Alert className="max-w-md"><AlertCircle className="h-4 w-4" /><AlertDescription>This quiz is unavailable or its link has expired. Ask the quiz owner for a new embed link.</AlertDescription></Alert>
+    </div>;
     return (
       <>
         <SEO title="Practice Quiz" description="Load and practice a quiz on JsonQuizzz" canonicalUrl={`/practice/${quizId}`} />
@@ -170,17 +176,18 @@ function PracticeContent() {
   }
 
   if (quiz) {
-    return <QuizPlayer shareId={shareId} />;
+    return <QuizPlayer shareId={shareId} embedded={embedded} />;
   }
 
   return null;
 }
 
-export default function PracticeQuiz() {
+export default function PracticeQuiz({ embedded = false }: { embedded?: boolean }) {
   return (
     <ThemeProvider>
       <QuizProvider>
-        <PracticeContent />
+        {embedded && <SEO title="Embedded Quiz" description="Take an embedded JsonQuizzz quiz." canonicalUrl="/" noIndex />}
+        <PracticeContent embedded={embedded} />
       </QuizProvider>
     </ThemeProvider>
   );

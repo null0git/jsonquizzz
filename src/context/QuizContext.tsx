@@ -15,6 +15,7 @@ interface QuizContextType extends QuizState {
   loadQuiz: (quiz: Quiz) => void;
   submitAnswer: (questionId: string, result: QuestionResult) => void;
   nextQuestion: () => void;
+  finishQuiz: () => void;
   getQuizResults: () => QuizResult | null;
   resetQuiz: () => void;
   updateSettings: (settings: Partial<QuizSettings>) => void;
@@ -96,6 +97,10 @@ export function QuizProvider({ children }: { children: React.ReactNode }) {
       // Quiz complete
       return { ...prev, isQuizComplete: true };
     });
+  }, []);
+
+  const finishQuiz = useCallback(() => {
+    setState(prev => prev.quiz ? { ...prev, isQuizComplete: true } : prev);
   }, []);
 
   const getQuizResults = useCallback((): QuizResult | null => {
@@ -181,6 +186,7 @@ export function QuizProvider({ children }: { children: React.ReactNode }) {
         loadQuiz,
         submitAnswer,
         nextQuestion,
+        finishQuiz,
         getQuizResults,
         resetQuiz,
         updateSettings,

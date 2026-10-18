@@ -7,10 +7,12 @@ import { QuizReview } from './QuizReview';
 import { QuizTimer } from './QuizTimer';
 import { ShareQuizDialog } from './ShareQuizDialog';
 import { ExamExportDialog } from './ExamExportDialog';
+import { EmbedNavigation } from './EmbedNavigation';
+import { EmbeddedQuizResults } from './EmbeddedQuizResults';
 import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { useQuiz } from '@/context/QuizContext';
 import { useQuizAnalytics } from '@/hooks/useQuizAnalytics';
-import { ArrowRight, RotateCcw, SkipForward, ListChecks } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RotateCcw, SkipForward, ListChecks } from 'lucide-react';
 import type { QuestionResult } from '@/types/quiz';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -19,12 +21,13 @@ import {
 
 interface QuizPlayerProps {
   shareId?: string | null;
+  embedded?: boolean;
 }
 
-export function QuizPlayer({ shareId }: QuizPlayerProps) {
+export function QuizPlayer({ shareId, embedded = false }: QuizPlayerProps) {
   const {
     quiz, currentSectionIndex, currentQuestionIndex, questionResults,
-    isQuizComplete, submitAnswer, nextQuestion, getQuizResults, resetQuiz, navigateToQuestion,
+    isQuizComplete, submitAnswer, nextQuestion, finishQuiz, getQuizResults, resetQuiz, navigateToQuestion, loadQuiz,
   } = useQuiz();
 
   const { analytics, initializeAnalytics, startQuestion, recordAnswer, finalizeAnalytics, getFormattedTime } = useQuizAnalytics();
@@ -71,13 +74,8 @@ export function QuizPlayer({ shareId }: QuizPlayerProps) {
   }, [quiz, currentSectionIndex, currentQuestionIndex, nextQuestion]);
 
   const handleSubmitQuiz = useCallback(() => {
-    if (quiz) {
-      const lastSection = quiz.sections.length - 1;
-      const lastQuestion = quiz.sections[lastSection].questions.length - 1;
-      if (navigateToQuestion) navigateToQuestion(lastSection, lastQuestion);
-      nextQuestion();
-    }
-  }, [quiz, navigateToQuestion, nextQuestion]);
+    finishQuiz();
+  }, [finishQuiz]);
 
   // Global keyboard shortcuts: ArrowRight/Enter = Next (when answered),
   // ArrowLeft = Previous, S = Skip (test mode, unanswered)
@@ -119,6 +117,12 @@ export function QuizPlayer({ shareId }: QuizPlayerProps) {
   if (isQuizComplete) {
     const results = getQuizResults();
     if (results) {
+      if (embedded) return <EmbeddedQuizResults results={results} onRetry={() => {
+        setSkippedQuestions(new Set());
+        setShowTimeUpDialog(false);
+        setIsTimerPaused(false);
+        loadQuiz({ ...quiz });
+      }} />;
       return (
         <QuizResults
           results={results}
@@ -149,7 +153,7 @@ export function QuizPlayer({ shareId }: QuizPlayerProps) {
   return (
     <div className="min-h-screen bg-background transition-colors duration-300">
       {/* Sticky mobile-friendly header */}
-      <div className="border-b bg-card sticky top-0 z-10">
+      {!embedded && <div className="border-b bg-card sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex-1 min-w-0">
@@ -182,14 +186,25 @@ export function QuizPlayer({ shareId }: QuizPlayerProps) {
             </div>
           </div>
         </div>
-      </div>
+      </div>}
 
       <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
         {/* Mobile: show review as overlay, Desktop: sidebar */}
-        <div className="grid md:grid-cols-[minmax(0,1fr)_280px] gap-4 sm:gap-6">
+        <div className={embedded ? 'max-w-2xl mx-auto space-y-4' : 'grid md:grid-cols-[minmax(0,1fr)_280px] gap-4 sm:gap-6'}>
+          {embedded && <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+              <span>{answeredQuestions}/{totalQuestions} answered</span>
+              {quiz.timer?.enabled && <QuizTimer duration={quiz.timer.duration} onTimeUp={handleTimeUp} isPaused={isTimerPaused} showWarningAt={quiz.timer.warningAt} />}
+            </div>
+            <EmbedNavigation sections={quiz.sections} results={questionResults} sectionIndex={currentSectionIndex} questionIndex={currentQuestionIndex} onNavigate={navigateToQuestion} />
+          </div>}
           <div className="space-y-4 min-w-0">
             <QuestionRenderer question={currentQuestion} onSubmit={handleSubmit} isAnswered={isAnswered} result={questionResult} />
             <div className="flex justify-between gap-2">
+              {embedded && <Button variant="outline" disabled={currentSectionIndex === 0 && currentQuestionIndex === 0} aria-label="Previous question" onClick={() => {
+                if (currentQuestionIndex > 0) navigateToQuestion(currentSectionIndex, currentQuestionIndex - 1);
+                else if (currentSectionIndex > 0) navigateToQuestion(currentSectionIndex - 1, quiz.sections[currentSectionIndex - 1].questions.length - 1);
+              }}><ArrowLeft className="h-4 w-4" /></Button>}
               {!isAnswered && quiz.mode === 'test' && (
                 <Button variant="outline" onClick={handleSkipQuestion} className="gap-2 text-sm">
                   <SkipForward className="h-4 w-4" /> Skip
@@ -201,10 +216,13 @@ export function QuizPlayer({ shareId }: QuizPlayerProps) {
                 </Button>
               )}
             </div>
+            {embedded && <Button variant="outline" className="w-full" onClick={handleSubmitQuiz}>
+              {answeredQuestions < totalQuestions ? `Submit Quiz (${totalQuestions - answeredQuestions} unanswered)` : 'Submit Quiz'}
+            </Button>}
           </div>
 
           {/* Sidebar - hidden on mobile unless review is toggled */}
-          <div className={`${showReview ? 'block' : 'hidden'} md:block order-first md:order-last`}>
+          {!embedded && <div className={`${showReview ? 'block' : 'hidden'} md:block order-first md:order-last`}>
             {showReview ? (
               <QuizReview
                 sections={quiz.sections}
@@ -218,7 +236,7 @@ export function QuizPlayer({ shareId }: QuizPlayerProps) {
             ) : (
               <SectionProgress sections={quiz.sections} currentSectionIndex={currentSectionIndex} currentQuestionIndex={currentQuestionIndex} />
             )}
-          </div>
+          </div>}
         </div>
       </div>
 
