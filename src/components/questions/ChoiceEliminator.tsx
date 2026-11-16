@@ -67,18 +67,15 @@ export function EliminateButton({ letter, eliminated, onClick }: { letter: strin
       type="button"
       onClick={(e) => { e.stopPropagation(); onClick(); }}
       aria-label={eliminated ? `Undo eliminate choice ${letter}` : `Eliminate choice ${letter}`}
-      className={cn(
-        'flex-shrink-0 self-center rounded-full border text-xs font-semibold transition-colors',
-        eliminated
-          ? 'px-2 h-7 border-primary text-primary underline hover:bg-primary/10'
-          : 'relative h-7 w-7 border-muted-foreground/60 text-muted-foreground hover:border-foreground hover:text-foreground',
-      )}
+      className="group/elim flex-shrink-0 self-center w-12 h-8 flex items-center justify-center"
     >
-      {eliminated ? 'Undo' : (
-        <>
+      {eliminated ? (
+        <span className="px-2 h-7 inline-flex items-center rounded-full border border-primary text-primary text-xs font-semibold underline group-hover/elim:bg-primary/10">Undo</span>
+      ) : (
+        <span className="relative h-7 w-7 inline-flex items-center justify-center rounded-full border border-muted-foreground/60 text-muted-foreground text-xs font-semibold group-hover/elim:border-foreground group-hover/elim:text-foreground">
           {letter}
-          <span aria-hidden className="absolute left-[-3px] right-[-3px] top-1/2 h-[1.5px] bg-current" />
-        </>
+          <span aria-hidden className="absolute left-[-4px] right-[-4px] top-1/2 h-[1.5px] bg-current" />
+        </span>
       )}
     </button>
   );
