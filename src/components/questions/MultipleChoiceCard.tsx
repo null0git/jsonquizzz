@@ -5,6 +5,7 @@ import { Lightbulb, CheckCircle2, XCircle } from 'lucide-react';
 import type { MultipleChoiceQuestion, QuestionResult } from '@/types/quiz';
 import { cn } from '@/lib/utils';
 import { MathText } from '@/components/MathText';
+import { useEliminatorEnabled, useEliminated, EliminatorToggle, EliminateButton } from './ChoiceEliminator';
 
 interface MultipleChoiceCardProps {
   question: MultipleChoiceQuestion;
@@ -19,6 +20,9 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
   const [selectedOption, setSelectedOption] = useState<string>('');
   const [showHint, setShowHint] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const elim = useEliminatorEnabled();
+  const { eliminated, toggle: toggleElim, restore } = useEliminated(question.id);
+  const pick = (option: string, i: number) => { restore(i); setSelectedOption(option); };
 
   // Reset local selection when question changes
   useEffect(() => {
@@ -52,7 +56,10 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
         const idx = LETTERS.indexOf(key.toUpperCase());
         if (idx >= 0 && idx < question.options.length) {
           e.preventDefault();
-          setSelectedOption(question.options[idx]);
+          if (elim.enabled && e.shiftKey) {
+            toggleElim(idx);
+            if (selectedOption === question.options[idx]) setSelectedOption('');
+          } else pick(question.options[idx], idx);
         }
       } else if (key === 'Enter' && selectedOption) {
         e.preventDefault();
@@ -61,7 +68,7 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isAnswered, question.options, selectedOption]);
+  }, [isAnswered, question.options, selectedOption, elim.enabled]);
 
   return (
     <Card className="w-full max-w-2xl mx-auto overflow-hidden" ref={containerRef as any}>
@@ -70,9 +77,12 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
           <CardTitle className="text-lg font-medium leading-relaxed min-w-0 flex-1 break-words">
             <MathText text={question.question} />
           </CardTitle>
-          <span className="text-sm text-muted-foreground whitespace-nowrap flex-shrink-0">
-            {question.points} pts
-          </span>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {!isAnswered && <EliminatorToggle enabled={elim.enabled} onToggle={elim.toggle} />}
+            <span className="text-sm text-muted-foreground whitespace-nowrap">
+              {question.points} pts
+            </span>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -101,6 +111,7 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
               ? result?.userAnswer === option
               : selectedOption === option;
             const isCorrectOption = option === question.correctAnswer;
+            const isElim = !isAnswered && elim.enabled && eliminated.has(index);
 
             const stateBorder = isAnswered && isCorrectOption
               ? 'border-green-500/70 bg-green-500/10'
@@ -119,19 +130,20 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
                   : 'bg-background text-muted-foreground border-border group-hover:border-primary/40 group-hover:text-foreground';
 
             return (
+              <div key={index} className="flex items-stretch gap-2">
               <button
-                key={index}
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
                 disabled={isAnswered}
-                onClick={() => !isAnswered && setSelectedOption(option)}
+                onClick={() => !isAnswered && pick(option, index)}
                 onDoubleClick={() => !isAnswered && handleSubmit(option)}
                 className={cn(
                   'group w-full text-left flex items-start gap-3 p-3 rounded-lg border transition-all',
                   'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background',
                   stateBorder,
                   isAnswered && 'cursor-default',
+                  isElim && !isSelected && 'opacity-50',
                 )}
               >
                 <span
@@ -149,10 +161,18 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
                     letter
                   )}
                 </span>
-                <span className="flex-1 min-w-0 break-words text-sm sm:text-base">
+                <span className={cn('flex-1 min-w-0 break-words text-sm sm:text-base', isElim && 'line-through decoration-2')}>
                   <MathText text={option} />
                 </span>
               </button>
+              {!isAnswered && elim.enabled && (
+                <EliminateButton
+                  letter={letter}
+                  eliminated={eliminated.has(index)}
+                  onClick={() => { toggleElim(index); if (!eliminated.has(index) && selectedOption === option) setSelectedOption(''); }}
+                />
+              )}
+              </div>
             );
           })}
         </div>
@@ -171,7 +191,7 @@ export function MultipleChoiceCard({ question, onSubmit, isAnswered, result }: M
               <kbd className="px-1 py-0.5 rounded border bg-muted text-[10px]">
                 {LETTERS[Math.max(0, question.options.length - 1)]}
               </kbd>{' '}
-              to select, <kbd className="px-1 py-0.5 rounded border bg-muted text-[10px]">Enter</kbd> to submit
+              to select{elim.enabled && <>, <kbd className="px-1 py-0.5 rounded border bg-muted text-[10px]">Shift</kbd>+letter to eliminate</>}, <kbd className="px-1 py-0.5 rounded border bg-muted text-[10px]">Enter</kbd> to submit
             </p>
           </div>
         )}

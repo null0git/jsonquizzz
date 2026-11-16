@@ -7,6 +7,7 @@ import { CheckCircle, XCircle, HelpCircle } from 'lucide-react';
 import type { MultipleSelectQuestion, QuestionResult } from '@/types/quiz';
 import { cn } from '@/lib/utils';
 import { MathText } from '@/components/MathText';
+import { useEliminatorEnabled, useEliminated, EliminatorToggle, EliminateButton } from './ChoiceEliminator';
 
 interface MultipleSelectCardProps {
   question: MultipleSelectQuestion;
@@ -18,6 +19,8 @@ interface MultipleSelectCardProps {
 export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: MultipleSelectCardProps) {
   const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
   const [showHint, setShowHint] = useState(false);
+  const elim = useEliminatorEnabled();
+  const { eliminated, toggle: toggleElim, restore } = useEliminated(question.id);
 
   const handleToggle = (option: string) => {
     if (isAnswered) return;
@@ -82,7 +85,10 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
           <CardTitle className="text-lg font-medium leading-relaxed min-w-0 flex-1 break-words">
             <MathText text={question.question} />
           </CardTitle>
-          <Badge variant="secondary" className="flex-shrink-0">{question.points} pts</Badge>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {!isAnswered && <EliminatorToggle enabled={elim.enabled} onToggle={elim.toggle} />}
+            <Badge variant="secondary">{question.points} pts</Badge>
+          </div>
         </div>
         <p className="text-sm text-muted-foreground">Select all that apply</p>
       </CardHeader>
@@ -111,15 +117,18 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
               ? (result?.userAnswer as string[])?.includes(option)
               : selectedAnswers.includes(option);
             const isCorrect = question.correctAnswers.includes(option);
+            const isElim = !isAnswered && elim.enabled && eliminated.has(index);
 
             return (
+              <div key={index} className="flex items-stretch gap-2">
               <div
-                key={index}
-                onClick={() => handleToggle(option)}
+                onClick={() => { restore(index); handleToggle(option); }}
                 className={cn(
                   'flex items-start gap-3 p-4 rounded-lg border-2 transition-all cursor-pointer min-w-0',
                   getOptionStyle(option),
-                  isAnswered && 'cursor-default'
+                  'flex-1',
+                  isAnswered && 'cursor-default',
+                  isElim && !isSelected && 'opacity-50'
                 )}
               >
                 <Checkbox
@@ -127,13 +136,24 @@ export function MultipleSelectCard({ question, onSubmit, isAnswered, result }: M
                   disabled={isAnswered}
                   className="pointer-events-none mt-1 flex-shrink-0"
                 />
-                <span className="flex-1 min-w-0 break-words"><MathText text={option} /></span>
+                <span className={cn('flex-1 min-w-0 break-words', isElim && 'line-through decoration-2')}><MathText text={option} /></span>
                 {isAnswered && isCorrect && (
                   <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
                 )}
                 {isAnswered && isSelected && !isCorrect && (
                   <XCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
                 )}
+              </div>
+              {!isAnswered && elim.enabled && (
+                <EliminateButton
+                  letter={String.fromCharCode(65 + index)}
+                  eliminated={eliminated.has(index)}
+                  onClick={() => {
+                    if (!eliminated.has(index) && selectedAnswers.includes(option)) handleToggle(option);
+                    toggleElim(index);
+                  }}
+                />
+              )}
               </div>
             );
           })}
