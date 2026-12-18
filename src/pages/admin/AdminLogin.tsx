@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,12 +8,15 @@ import { adminCall, setAdminSession, getAdminSession } from "@/lib/admin-client"
 import { toast } from "sonner";
 import { SEO } from "@/components/SEO";
 import { Loader2, Shield } from "lucide-react";
+import { AdminTurnstile, type AdminTurnstileHandle } from "@/components/admin/AdminTurnstile";
 
 export default function AdminLogin() {
   const navigate = useNavigate();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [verificationToken, setVerificationToken] = useState("");
+  const verification = useRef<AdminTurnstileHandle>(null);
 
   useEffect(() => {
     if (getAdminSession()) navigate("/forrealbro/dashboard", { replace: true });
@@ -21,11 +24,13 @@ export default function AdminLogin() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || !verificationToken) return;
     setLoading(true);
     try {
       const res = await adminCall<{ token: string; email: string; username: string }>("login", {
         identifier: identifier.trim(),
         password,
+        "cf-turnstile-response": verificationToken,
       });
       setAdminSession({ token: res.token, email: res.email, username: res.username });
       toast.success("Signed in");
@@ -33,6 +38,8 @@ export default function AdminLogin() {
     } catch (err: any) {
       toast.error(err.message || "Login failed");
     } finally {
+      verification.current?.reset();
+      setVerificationToken("");
       setLoading(false);
     }
   };
@@ -72,7 +79,8 @@ export default function AdminLogin() {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={loading}>
+              <AdminTurnstile ref={verification} onToken={setVerificationToken} />
+              <Button type="submit" className="w-full" disabled={loading || !verificationToken}>
                 {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Sign in
               </Button>

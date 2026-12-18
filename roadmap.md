@@ -1,5 +1,6 @@
-# Embed quizzes
-- [x] Add embed links and copyable iframe markup to Share Quiz.
-- [x] Add quiz-only embedded questions, navigation, results, and retry.
-- [x] Allow embedding only on the embed path in external-host configuration.
-- [x] Verify a real shared quiz from creation through embedded results, plus focused tests.
+# Admin Turnstile integration
+- [x] Confirm admin-only scope and custom-domain-only hostnames.
+- [x] Collect the existing widget secret securely.
+- [x] Add admin sign-in widget and server-side token verification without changing other actions.
+- [x] Test rejection rules, widget lifecycle, and preview behavior; deploy the existing admin function.
+- [ ] Validate successful sign-in and single-use replay rejection with a fresh real token on the custom domain (requires the deployed site and administrator).

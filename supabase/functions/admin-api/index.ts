@@ -1,11 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-  "Access-Control-Allow-Headers": "*",
-  "Access-Control-Max-Age": "86400",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3";
+import { verifyAdminTurnstile } from "./turnstile.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -84,8 +80,9 @@ Deno.serve(async (req) => {
   } catch {
     return json({ error: "Invalid JSON" }, 400);
   }
-  const action = body.action as string;
-  if (!action) return json({ error: "Missing action" }, 400);
+  const parsedAction = z.object({ action: z.string().min(1).max(64) }).safeParse(body);
+  if (!parsedAction.success) return json({ error: "Invalid action", fields: parsedAction.error.flatten().fieldErrors }, 400);
+  const action = parsedAction.data.action;
 
   const clientIp =
     req.headers.get("cf-connecting-ip") ||
@@ -93,9 +90,16 @@ Deno.serve(async (req) => {
     "unknown";
 
   if (action === "login") {
-    const identifier = String(body.identifier || "").trim().slice(0, 255);
-    const password = String(body.password || "");
-    if (!identifier || !password) return json({ error: "Missing credentials" }, 400);
+    const secret = Deno.env.get("TURNSTILE_SECRET");
+    if (!secret) return json({ error: "Sign-in verification is unavailable. Please try again later." }, 503);
+    const verified = await verifyAdminTurnstile(body["cf-turnstile-response"], secret, clientIp);
+    if (!verified) return json({ error: "Verification failed or expired. Please verify again." }, 403);
+    const parsed = z.object({
+      identifier: z.string().trim().min(1).max(255),
+      password: z.string().min(1).max(4096),
+    }).safeParse(body);
+    if (!parsed.success) return json({ error: "Invalid credentials", fields: parsed.error.flatten().fieldErrors }, 400);
+    const { identifier, password } = parsed.data;
 
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const { count } = await supabase
