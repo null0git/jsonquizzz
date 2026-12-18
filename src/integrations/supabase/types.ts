@@ -25,6 +25,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string
@@ -73,6 +74,7 @@ export type Database = {
           why_built: string
           why_built_visible: boolean
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string
           avatar_visible?: boolean
@@ -133,6 +135,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           email: string
           id?: string
@@ -155,6 +158,7 @@ export type Database = {
           client_ip: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           attempted_at?: string
           client_ip: string
@@ -177,6 +181,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -215,6 +220,7 @@ export type Database = {
           rating: number
           student_name: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -255,8 +261,8 @@ export type Database = {
           enforce_prerequisites: boolean
           id: string
           is_featured: boolean
-          materials: Json
-          prerequisites: Json
+          materials: NonNullable<Json>
+          prerequisites: NonNullable<Json>
           slug: string
           sort_order: number
           status: string
@@ -265,6 +271,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string | null
           banner_url?: string | null
@@ -276,8 +283,8 @@ export type Database = {
           enforce_prerequisites?: boolean
           id?: string
           is_featured?: boolean
-          materials?: Json
-          prerequisites?: Json
+          materials?: NonNullable<Json>
+          prerequisites?: NonNullable<Json>
           slug: string
           sort_order?: number
           status?: string
@@ -297,8 +304,8 @@ export type Database = {
           enforce_prerequisites?: boolean
           id?: string
           is_featured?: boolean
-          materials?: Json
-          prerequisites?: Json
+          materials?: NonNullable<Json>
+          prerequisites?: NonNullable<Json>
           slug?: string
           sort_order?: number
           status?: string
@@ -322,6 +329,7 @@ export type Database = {
           total_points: number
           total_questions: number
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           correct_count?: number
@@ -371,6 +379,7 @@ export type Database = {
           updated_at: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           content?: string
           content_type?: string
@@ -415,6 +424,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           client_ip: string
           created_at?: string
@@ -436,6 +446,7 @@ export type Database = {
           rating: number
           student_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -461,17 +472,18 @@ export type Database = {
           expires_at: string
           id: string
           last_accessed_at: string
-          quiz_data: Json
+          quiz_data: NonNullable<Json>
           quiz_title: string | null
           share_id: string
         }
+        ComputedFields: never
         Insert: {
           access_count?: number
           created_at?: string
           expires_at?: string
           id?: string
           last_accessed_at?: string
-          quiz_data: Json
+          quiz_data: NonNullable<Json>
           quiz_title?: string | null
           share_id: string
         }
@@ -481,7 +493,7 @@ export type Database = {
           expires_at?: string
           id?: string
           last_accessed_at?: string
-          quiz_data?: Json
+          quiz_data?: NonNullable<Json>
           quiz_title?: string | null
           share_id?: string
         }
@@ -494,6 +506,7 @@ export type Database = {
           share_id: string
           submitted_at: string
         }
+        ComputedFields: never
         Insert: {
           client_ip: string
           id?: string
@@ -519,6 +532,7 @@ export type Database = {
           rating: number | null
           student_name: string | null
         }
+        ComputedFields: never
         Insert: {
           course_id?: string | null
           created_at?: string | null
@@ -553,6 +567,7 @@ export type Database = {
           rating: number | null
           student_name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           feedback?: string | null
@@ -571,8 +586,14 @@ export type Database = {
       }
     }
     Functions: {
-      cleanup_expired_quizzes: { Args: never; Returns: number }
-      cleanup_rate_limits: { Args: never; Returns: undefined }
+      cleanup_expired_quizzes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_rate_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       hash_admin_password: { Args: { p_password: string }; Returns: string }
       update_quiz_access: { Args: { p_share_id: string }; Returns: undefined }
       verify_admin_password: {
