@@ -10,6 +10,7 @@ import { Sparkles, HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { QuizSEO } from '@/components/QuizSEO';
+import { AndroidAppSection } from '@/components/AndroidAppSection';
 
 
 function QuizContent() {
@@ -44,6 +45,7 @@ function QuizContent() {
             </div>
           </div>
           <JsonInput onQuizLoad={loadQuiz} />
+          <AndroidAppSection />
           <TestimonialsCarousel />
 
 
@@ -51,6 +53,7 @@ function QuizContent() {
             <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-4 gap-y-2 mb-3">
               <a href="/" className="hover:text-foreground underline-offset-2 hover:underline">Home</a>
               <a href="/about" className="hover:text-foreground underline-offset-2 hover:underline">About</a>
+              <a href="#android-app" className="hover:text-foreground underline-offset-2 hover:underline">Android App</a>
               <a href="/prompt-templates" className="hover:text-foreground underline-offset-2 hover:underline">Prompt Templates</a>
               <a href="/prompt-builder" className="hover:text-foreground underline-offset-2 hover:underline">Prompt Builder</a>
               <a href="/how-to-use" className="hover:text-foreground underline-offset-2 hover:underline">How to Use</a>
