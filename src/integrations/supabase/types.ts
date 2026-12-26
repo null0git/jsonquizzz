@@ -171,6 +171,40 @@ export type Database = {
         }
         Relationships: []
       }
+      android_app_settings: {
+        Row: {
+          apk_path: string
+          download_url: string
+          enabled: boolean
+          file_name: string
+          file_size: number | null
+          id: boolean
+          source: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          apk_path?: string
+          download_url?: string
+          enabled?: boolean
+          file_name?: string
+          file_size?: number | null
+          id?: boolean
+          source?: string
+          updated_at?: string
+        }
+        Update: {
+          apk_path?: string
+          download_url?: string
+          enabled?: boolean
+          file_name?: string
+          file_size?: number | null
+          id?: boolean
+          source?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       course_modules: {
         Row: {
           course_id: string

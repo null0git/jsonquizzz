@@ -1,7 +1,21 @@
 import { Download, FileDown, Smartphone, ArrowDownToLine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { androidAppQueryKey, getPublicAndroidSettings, getAndroidDownloadUrl, formatApkSize } from '@/lib/android-app';
 
 export function AndroidAppSection() {
+  const query = useQuery({ queryKey: androidAppQueryKey, queryFn: getPublicAndroidSettings });
+  const settings = query.data;
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
+  const available = settings?.enabled && (settings.source === 'upload' ? !!settings.apk_path : !!settings.download_url);
+  const download = async () => {
+    setDownloading(true); setDownloadError('');
+    try { window.location.assign(await getAndroidDownloadUrl()); }
+    catch (error) { setDownloadError((error as Error).message); }
+    finally { setDownloading(false); }
+  };
   return (
     <section id="android-app" aria-labelledby="android-app-title" className="mx-auto my-10 w-full max-w-4xl scroll-mt-24 px-4">
       <div className="relative overflow-hidden rounded-3xl border bg-card shadow-sm">
@@ -16,12 +30,14 @@ export function AndroidAppSection() {
               Take quizzes on your Android phone with the JsonQuizzz app. A dedicated place for your next study session.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button size="lg" disabled aria-describedby="android-download-status" className="h-12 rounded-xl px-5 disabled:opacity-70">
-                <Download aria-hidden="true" /> Download Android APK
+              <Button size="lg" disabled={!available || downloading || query.isPending} onClick={download} aria-describedby="android-download-status" className="h-12 rounded-xl px-5 disabled:opacity-70">
+                <Download aria-hidden="true" /> {downloading ? 'Preparing download…' : 'Download Android APK'}
               </Button>
-              <span className="text-xs text-muted-foreground">Android · APK file</span>
+              <span className="text-xs text-muted-foreground">Android · APK file{available && settings?.file_size ? ` · ${formatApkSize(settings.file_size)}` : ''}</span>
             </div>
-            <p id="android-download-status" className="mt-3 text-xs text-muted-foreground">The download will be available here when the app file is added.</p>
+            <p id="android-download-status" className="mt-3 text-xs text-muted-foreground" role="status">{query.isPending ? 'Checking download availability…' : query.isError ? 'Download details could not be loaded.' : available ? 'Download the app, then follow the installation steps below.' : 'The Android download is not available yet.'}</p>
+            {query.isError && <Button variant="link" size="sm" onClick={() => query.refetch()}>Retry download details</Button>}
+            {downloadError && <p role="alert" className="mt-2 text-sm text-destructive">{downloadError}</p>}
           </div>
           <div aria-hidden="true" className="hidden justify-center md:flex">
             <div className="relative flex h-64 w-44 flex-col items-center justify-center rounded-[2.5rem] border-4 border-primary/20 bg-background/90 shadow-xl">

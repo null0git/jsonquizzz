@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798324488915,
+      "tag": "0000_android_app_download_settings",
+      "breakpoints": true
+    }
+  ]
+}

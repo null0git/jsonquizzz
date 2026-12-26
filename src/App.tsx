@@ -43,6 +43,7 @@ const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 const AdminPromptGenerator = lazy(() => import("./pages/admin/AdminPromptGenerator"));
 const AdminAiSpec = lazy(() => import("./pages/admin/AdminAiSpec"));
 const AdminAbout = lazy(() => import("./pages/admin/AdminAbout"));
+const AdminAndroidApp = lazy(() => import("./pages/admin/AdminAndroidApp"));
 
 // Single QueryClient instance with conservative defaults that work well for
 // a mostly-static content app backed by Supabase.
@@ -90,6 +91,7 @@ const App = () => {
                     <Route path="prompt" element={<AdminPromptGenerator />} />
                     <Route path="ai-spec" element={<AdminAiSpec />} />
                     <Route path="about" element={<AdminAbout />} />
+                    <Route path="android-app" element={<AdminAndroidApp />} />
                     <Route path="settings" element={<AdminSettings />} />
                   </Route>
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { verifyAdminTurnstile } from "./turnstile.ts";
+import { APK_BUCKET, apkFileError, isOwnedApkPath, isSafeDownloadUrl } from "./android-validation.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -128,6 +129,21 @@ Deno.serve(async (req) => {
     return json({ token, email: row.email, username: row.username });
   }
 
+  // Public download authorization never exposes a disabled or unfinished APK.
+  if (action === "get_android_download") {
+    const { data, error } = await supabase.from("android_app_settings").select("*").eq("id", true).eq("enabled", true).maybeSingle();
+    if (error) return json({ error: "Download is temporarily unavailable." }, 503);
+    if (!data) return json({ error: "The Android download is not available." }, 404);
+    if (data.source === "link") {
+      if (!isSafeDownloadUrl(data.download_url)) return json({ error: "The Android download is not available." }, 404);
+      return json({ url: data.download_url });
+    }
+    if (!data.apk_path) return json({ error: "The Android download is not available." }, 404);
+    const { data: signed, error: signError } = await supabase.storage.from(APK_BUCKET).createSignedUrl(data.apk_path, 60, { download: "JsonQuizzz.apk" });
+    if (signError) return json({ error: "The APK is unavailable. Please try again later." }, 404);
+    return json({ url: signed.signedUrl });
+  }
+
   const authHeader = req.headers.get("authorization") || "";
   const sessionToken = authHeader.toLowerCase().startsWith("bearer ")
     ? authHeader.slice(7)
@@ -137,6 +153,47 @@ Deno.serve(async (req) => {
 
   try {
     switch (action) {
+      case "get_android_settings": {
+        const { data, error } = await supabase.from("android_app_settings").select("*").eq("id", true).single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ settings: data });
+      }
+      case "prepare_android_upload": {
+        const parsed = z.object({ file_name: z.string().min(1).max(255), file_size: z.number().int().positive() }).safeParse(body);
+        if (!parsed.success) return json({ error: "Choose a valid APK file." }, 400);
+        const invalid = apkFileError(parsed.data.file_name, parsed.data.file_size);
+        if (invalid) return json({ error: invalid }, 400);
+        const path = `${session.sub}/${crypto.randomUUID()}.apk`;
+        const { data, error } = await supabase.storage.from(APK_BUCKET).createSignedUploadUrl(path);
+        if (error) return json({ error: "Could not prepare the upload. Please try again." }, 500);
+        return json({ path, token: data.token, bucket: APK_BUCKET });
+      }
+      case "save_android_settings": {
+        const parsed = z.object({
+          enabled: z.boolean(), source: z.enum(["link", "upload"]),
+          download_url: z.string().trim().max(2048).default(""),
+          apk_path: z.string().max(255).default(""),
+          file_name: z.string().max(255).default(""),
+        }).safeParse(body);
+        if (!parsed.success) return json({ error: "Invalid Android download settings." }, 400);
+        const input = parsed.data;
+        const row = { ...input, id: true, file_size: null as number | null, updated_at: new Date().toISOString() };
+        if (input.source === "link") {
+          if ((input.enabled || input.download_url) && !isSafeDownloadUrl(input.download_url)) return json({ error: "Enter a full HTTPS direct download link without embedded credentials." }, 400);
+          row.apk_path = ""; row.file_name = "";
+        } else {
+          if (!isOwnedApkPath(input.apk_path, String(session.sub))) return json({ error: "Upload an APK before saving." }, 400);
+          const { data: info, error } = await supabase.storage.from(APK_BUCKET).info(input.apk_path);
+          if (error || !info) return json({ error: "The upload has not finished. Please upload again before saving." }, 400);
+          const size = Number(info.size ?? info.metadata?.size);
+          const invalid = apkFileError(input.file_name, size);
+          if (invalid) return json({ error: invalid }, 400);
+          row.file_size = size; row.download_url = "";
+        }
+        const { data, error } = await supabase.from("android_app_settings").upsert(row).select().single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ settings: data });
+      }
       case "update_credentials": {
         const email = String(body.email || "").trim().slice(0, 255);
         const username = String(body.username || "").trim().slice(0, 100);
