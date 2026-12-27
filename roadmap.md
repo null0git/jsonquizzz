@@ -8,9 +8,10 @@
 # Android app website presentation
 - [x] Add a mobile-friendly Android showcase and installation guidance to the homepage.
 - [x] Check the presentation on desktop and phone.
-- [ ] Connect and verify the APK download (waiting for the user's APK file).
+- [x] Connect the homepage download to admin-managed APK uploads or direct links.
+- [ ] Verify the owner's real APK download after it is uploaded or linked in the admin panel (requires the owner).
 
 # Admin Android downloads
-- [ ] Add secure stored Android download settings and admin-authorized APK uploads.
-- [ ] Add admin upload/link controls and connect the homepage download.
-- [ ] Test download rules, admin controls, and public presentation; deploy the handler.
+- [x] Add secure stored Android download settings and admin-authorized APK uploads.
+- [x] Add admin upload/link controls and connect the homepage download.
+- [x] Test download rules, admin controls, and public presentation with isolated fixtures; deploy the handler and check live unauthorized rejection.

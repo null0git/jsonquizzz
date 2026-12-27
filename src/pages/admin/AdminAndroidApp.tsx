@@ -22,9 +22,10 @@ export default function AdminAndroidApp() {
   const [uploadError, setUploadError] = useState('');
   const [selectedFile, setSelectedFile] = useState('');
   const upload = useRef<TusUpload | null>(null);
+  const uploadAttempt = useRef(0);
   const active = useRef(true);
   useEffect(() => { if (query.data) setForm(query.data.settings); }, [query.data]);
-  useEffect(() => { active.current = true; return () => { active.current = false; void upload.current?.abort(); }; }, []);
+  useEffect(() => { active.current = true; return () => { active.current = false; uploadAttempt.current++; void upload.current?.abort(); }; }, []);
 
   const save = useMutation({
     mutationFn: () => adminCall<{settings: AndroidAppSettings}>('save_android_settings', { ...form }),
@@ -37,6 +38,7 @@ export default function AdminAndroidApp() {
   });
 
   const startUpload = async (file: File) => {
+    const attempt = ++uploadAttempt.current;
     setUploadError('');
     if (!/\.apk$/i.test(file.name)) { setUploadError('Choose an APK file.'); return; }
     if (!file.size || file.size > 2 * 1024 * 1024 * 1024) { setUploadError('Choose a non-empty APK up to 2 GB, or use a direct link.'); return; }
@@ -45,27 +47,27 @@ export default function AdminAndroidApp() {
       const signature = new Uint8Array(await file.slice(0, 4).arrayBuffer());
       if (signature[0] !== 0x50 || signature[1] !== 0x4b || signature[2] !== 3 || signature[3] !== 4) throw new Error('This file does not look like an APK archive. Export the APK from your Android project.');
       const signed = await adminCall<{ path: string; token: string; bucket: string }>('prepare_android_upload', { file_name: file.name, file_size: file.size });
-      if (!active.current) return;
+      if (!active.current || attempt !== uploadAttempt.current) return;
       upload.current = new TusUpload(file, {
         endpoint: `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/upload/resumable`,
         headers: { 'x-signature': signed.token },
         metadata: { bucketName: signed.bucket, objectName: signed.path, contentType: 'application/vnd.android.package-archive', cacheControl: '3600' },
         chunkSize: 6 * 1024 * 1024, retryDelays: [0, 1000, 3000, 5000, 10000],
         uploadDataDuringCreation: true, storeFingerprintForResuming: false,
-        onProgress: (sent, total) => { if (active.current) setProgress(Math.round(sent / total * 100)); },
-        onError: () => { if (active.current) { setUploading(false); setUploadError('Upload failed after retries. Check your connection and try again, or use a direct link.'); } },
+        onProgress: (sent, total) => { if (active.current && attempt === uploadAttempt.current) setProgress(Math.round(sent / total * 100)); },
+        onError: () => { if (active.current && attempt === uploadAttempt.current) { setUploading(false); setUploadError('Upload failed after retries. Check your connection and try again, or use a direct link.'); } },
         onSuccess: () => {
-          if (!active.current) return;
+          if (!active.current || attempt !== uploadAttempt.current) return;
           setUploading(false); setProgress(100);
           setForm(prev => prev && ({ ...prev, source: 'upload', apk_path: signed.path, file_name: file.name, file_size: file.size }));
           toast({ title: 'APK uploaded', description: 'Click Save download to publish it on your homepage.' });
         },
       });
       upload.current.start();
-    } catch (error) { if (active.current) { setUploading(false); setUploadError((error as Error).message); } }
+    } catch (error) { if (active.current && attempt === uploadAttempt.current) { setUploading(false); setUploadError((error as Error).message); } }
   };
 
-  const cancelUpload = async () => { await upload.current?.abort(); setUploading(false); setUploadError('Upload cancelled. Your previously saved download is unchanged.'); };
+  const cancelUpload = async () => { uploadAttempt.current++; await upload.current?.abort(); setUploading(false); setUploadError('Upload cancelled. Your previously saved download is unchanged.'); };
 
   if (query.isPending) return <p className="text-muted-foreground">Loading Android app settings…</p>;
   if (query.isError) return <div role="alert" className="space-y-3"><p>Could not load Android settings: {query.error.message}</p><Button onClick={() => query.refetch()}>Retry settings</Button></div>;
