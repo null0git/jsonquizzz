@@ -205,6 +205,44 @@ export type Database = {
         }
         Relationships: []
       }
+      android_download_events: {
+        Row: {
+          created_at: string
+          request_id: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          request_id: string
+          source: string
+        }
+        Update: {
+          created_at?: string
+          request_id?: string
+          source?: string
+        }
+        Relationships: []
+      }
+      android_download_stats: {
+        Row: {
+          download_starts: number
+          id: boolean
+          tracking_started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          download_starts?: number
+          id?: boolean
+          tracking_started_at?: string
+        }
+        Update: {
+          download_starts?: number
+          id?: boolean
+          tracking_started_at?: string
+        }
+        Relationships: []
+      }
       course_modules: {
         Row: {
           course_id: string
@@ -629,6 +667,10 @@ export type Database = {
         Returns: undefined
       }
       hash_admin_password: { Args: { p_password: string }; Returns: string }
+      record_android_download: {
+        Args: { p_request_id: string; p_source: string }
+        Returns: number
+      }
       update_quiz_access: { Args: { p_share_id: string }; Returns: undefined }
       verify_admin_password: {
         Args: { p_identifier: string; p_password: string }

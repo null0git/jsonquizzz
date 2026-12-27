@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { androidAppQueryKey, getPublicAndroidSettings, getAndroidDownloadUrl, formatApkSize } from '@/lib/android-app';
+import { AndroidDownloadCounter } from '@/components/AndroidDownloadCounter';
 
 export function AndroidAppSection() {
   const query = useQuery({ queryKey: androidAppQueryKey, queryFn: getPublicAndroidSettings });
@@ -38,6 +39,7 @@ export function AndroidAppSection() {
             <p id="android-download-status" className="mt-3 text-xs text-muted-foreground" role="status">{query.isPending ? 'Checking download availability…' : query.isError ? 'Download details could not be loaded.' : available ? 'Download the app, then follow the installation steps below.' : 'The Android download is not available yet.'}</p>
             {query.isError && <Button variant="link" size="sm" onClick={() => query.refetch()}>Retry download details</Button>}
             {downloadError && <p role="alert" className="mt-2 text-sm text-destructive">{downloadError}</p>}
+            <AndroidDownloadCounter />
           </div>
           <div aria-hidden="true" className="hidden justify-center md:flex">
             <div className="relative flex h-64 w-44 flex-col items-center justify-center rounded-[2.5rem] border-4 border-primary/20 bg-background/90 shadow-xl">

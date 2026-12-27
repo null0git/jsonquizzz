@@ -15,3 +15,8 @@
 - [x] Add secure stored Android download settings and admin-authorized APK uploads.
 - [x] Add admin upload/link controls and connect the homepage download.
 - [x] Test download rules, admin controls, and public presentation with isolated fixtures; deploy the handler and check live unauthorized rejection.
+
+# Real live download counter
+- [x] Add zero-based, server-recorded download starts and private idempotent event tracking.
+- [x] Add a live public counter with honest metric labels and unavailable states.
+- [ ] Test counting rules and live updates; deploy and verify the handler.

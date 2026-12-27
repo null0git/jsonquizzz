@@ -18,7 +18,7 @@ export async function getPublicAndroidSettings(): Promise<AndroidAppSettings | n
 }
 
 export async function getAndroidDownloadUrl(): Promise<string> {
-  const { data, error } = await supabase.functions.invoke('admin-api', { body: { action: 'get_android_download' } });
+  const { data, error } = await supabase.functions.invoke('admin-api', { body: { action: 'get_android_download', request_id: crypto.randomUUID() } });
   if (error || !data?.url) throw new Error('The APK download is unavailable. Please try again later.');
   return data.url;
 }

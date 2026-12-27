@@ -3,6 +3,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { verifyAdminTurnstile } from "./turnstile.ts";
 import { APK_BUCKET, apkFileError, isOwnedApkPath, isSafeDownloadUrl } from "./android-validation.ts";
+import { prepareTrackedAndroidDownload } from "./android-download.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -131,17 +132,27 @@ Deno.serve(async (req) => {
 
   // Public download authorization never exposes a disabled or unfinished APK.
   if (action === "get_android_download") {
+    const parsedRequest = z.object({ request_id: z.string().uuid() }).safeParse(body);
+    if (!parsedRequest.success) return json({ error: "A valid download request identifier is required." }, 400);
     const { data, error } = await supabase.from("android_app_settings").select("*").eq("id", true).eq("enabled", true).maybeSingle();
     if (error) return json({ error: "Download is temporarily unavailable." }, 503);
     if (!data) return json({ error: "The Android download is not available." }, 404);
-    if (data.source === "link") {
-      if (!isSafeDownloadUrl(data.download_url)) return json({ error: "The Android download is not available." }, 404);
-      return json({ url: data.download_url });
+    try {
+      const result = await prepareTrackedAndroidDownload(data, parsedRequest.data.request_id,
+        async (path) => {
+          const { data: signed, error: signError } = await supabase.storage.from(APK_BUCKET).createSignedUrl(path, 60, { download: "JsonQuizzz.apk" });
+          return signError ? null : signed.signedUrl;
+        },
+        async (requestId, source) => {
+          const { data: total, error: countError } = await supabase.rpc("record_android_download", { p_request_id: requestId, p_source: source });
+          if (countError) throw new Error("Could not record download");
+          return Number(total);
+        });
+      if (!result) return json({ error: "The Android download is not available." }, 404);
+      return json(result);
+    } catch {
+      return json({ error: "The download could not be prepared. Please try again." }, 503);
     }
-    if (!data.apk_path) return json({ error: "The Android download is not available." }, 404);
-    const { data: signed, error: signError } = await supabase.storage.from(APK_BUCKET).createSignedUrl(data.apk_path, 60, { download: "JsonQuizzz.apk" });
-    if (signError) return json({ error: "The APK is unavailable. Please try again later." }, 404);
-    return json({ url: signed.signedUrl });
   }
 
   const authHeader = req.headers.get("authorization") || "";

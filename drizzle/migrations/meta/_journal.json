@@ -8,6 +8,13 @@
       "when": 1798324488915,
       "tag": "0000_android_app_download_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798400938326,
+      "tag": "0001_real_android_download_counter",
+      "breakpoints": true
     }
   ]
 }
